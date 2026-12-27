@@ -175,7 +175,7 @@ test('when someone else signs in here, the last editor\'s notifications stop', a
 
 type Page = { url: string; focused: boolean; takes?: boolean }
 
-function serviceWorker(pages: Page[]) {
+function serviceWorker(pages: Page[], tag = 'x') {
   const on: Record<string, (event: any) => void> = {}
   const shown: any[] = []
   const did: string[] = []
@@ -194,14 +194,14 @@ function serviceWorker(pages: Page[]) {
         },
       })),
   }
-  const self = { addEventListener: (name: string, run: any) => (on[name] = run), skipWaiting() {}, clients, registration: { showNotification: async (title: string, options: any) => void shown.push({ title, ...options }) } }
-  vm.runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), { self, MessageChannel, setTimeout, URL })
+  const self = { addEventListener: (name: string, run: any) => (on[name] = run), skipWaiting() {}, clients, registration: { showNotification: async (title: string, options: any) => void shown.push({ title, ...options }), getNotifications: async ({ tag }: { tag: string }) => shown.filter((one) => one.tag === tag).slice(-1) } }
+  vm.runInNewContext(readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8'), { self, MessageChannel, setTimeout, URL, Date })
   const fire = async (name: string, event: object) => {
     let work: unknown
     on[name]({ ...event, waitUntil: (promise: unknown) => (work = promise) })
     await work
   }
-  const message = { title: 'Ana approved the brief', body: 'Reel', path: PROJECT, tag: 'x' }
+  const message = { title: 'Ana approved the brief', body: 'Reel', path: PROJECT, tag }
   return {
     shown,
     did,
@@ -222,6 +222,16 @@ test('a push always shows, and is only quiet while the app is being looked at', 
   assert.equal(await silent([{ url: app, focused: false }]), false)
   assert.equal(await silent([{ url: app, focused: true }]), true)
   assert.equal(await silent([{ url: 'https://okayd.test/c#token', focused: true }]), false) // a client link, not the app
+})
+
+test('comments in a row make one sound, then are heard again after a minute', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const worker = serviceWorker([], 'project:comment')
+  for (const wait of [0, 40_000, 40_000]) {
+    t.mock.timers.tick(wait)
+    await worker.receive()
+  }
+  assert.deepEqual(worker.shown.map(({ silent }) => silent), [false, true, false])
 })
 
 test('a tap opens the exact project, app open or closed', async () => {

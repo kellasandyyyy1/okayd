@@ -16,12 +16,12 @@ const types: { label: string; hint?: string; kinds: NotificationKind[] }[] = [
   { label: 'Version approved', kinds: ['version_approved'] },
   { label: 'Brief approved', kinds: ['brief_approved'] },
   { label: 'Add-on fee answered', kinds: ['fee_accepted', 'fee_declined'] },
-  { label: 'Comments', hint: 'Only in your list, grouped by project.', kinds: ['comment'] },
+  { label: 'Comments', hint: 'Grouped by project.', kinds: ['comment'] },
 ]
 
 const explain: Record<PushState, string> = {
-  on: 'On for this device. You’ll hear about approvals, changes and receipts even when okayd is closed.',
-  off: 'Hear about approvals, changes and receipts on this device, even when okayd is closed.',
+  on: 'On for this device. You’ll hear about comments, approvals, changes and receipts even when okayd is closed.',
+  off: 'Hear about comments, approvals, changes and receipts on this device, even when okayd is closed.',
   blocked: 'Your browser is blocking notifications from okayd. Open the site settings next to the address, allow notifications, then come back here.',
   install: 'On iPhone and iPad, add okayd to your Home Screen first. Tap Share, then Add to Home Screen, and open okayd from there.',
   unsupported: 'This browser can’t show notifications. Try a current version of Chrome, Edge, Firefox or Safari.',

@@ -13,14 +13,17 @@ self.addEventListener('push', (event) => {
     // The open app already says it, so this one stays quiet. It still has to show:
     // browsers take the permission away from sites that hide what they receive.
     const looking = (await windows()).some((page) => page.focused)
+    // Someone writing several comments in a row makes one sound, and the count goes up.
+    const [shown] = tag.endsWith(':comment') ? await self.registration.getNotifications({ tag }) : []
+    const quiet = looking || (shown !== undefined && Date.now() - shown.data.at < 60_000)
     await self.registration.showNotification(title, {
       body,
       tag,
-      renotify: !looking,
-      silent: looking,
+      renotify: !quiet,
+      silent: quiet,
       icon: '/icon-192.png',
       badge: '/badge-96.png',
-      data: { path },
+      data: { path, at: quiet && shown ? shown.data.at : Date.now() },
     })
   }
   event.waitUntil(show())

@@ -2,7 +2,7 @@ import { IconAlertCircle, IconFile, IconFileTypePdf, IconFileZip, IconPlus, Icon
 import { motion } from 'motion/react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../lib/cx'
-import { acceptOf, checkFile, extensionOf, formatSize, typeOf } from '../lib/files'
+import { acceptOf, checkFile, extensionOf, typeOf } from '../lib/files'
 import { IconButton } from './Button'
 
 type Props = {
@@ -54,7 +54,7 @@ export function FileInput({ label, hint, error, types, maxBytes, file, onChange,
         )}
       >
         {file ? (
-          <Thumbnail key={`${file.name} ${file.size} ${file.lastModified}`} file={file} />
+          <Thumbnail key={`${file.name} ${file.size} ${file.lastModified}`} file={file} loading={disabled} />
         ) : (
           <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-ink text-on-ink">
             <IconPlus size={20} stroke={2} />
@@ -64,8 +64,8 @@ export function FileInput({ label, hint, error, types, maxBytes, file, onChange,
           {file ? (
             <>
               <span className="block truncate font-medium">{file.name}</span>
-              <span className="block text-xs text-muted tabular-nums">
-                {formatSize(file.size)}
+              <span className="block text-xs text-muted">
+                {kindOf(file)}
                 {!disabled && (
                   <>
                     , <span className="desktop:hidden">tap</span>
@@ -117,8 +117,14 @@ export function FileInput({ label, hint, error, types, maxBytes, file, onChange,
   )
 }
 
+function kindOf(file: File) {
+  const type = typeOf(file)
+  if (type.startsWith('video/')) return 'Video'
+  return type.startsWith('image/') ? 'Image' : `${extensionOf(file).toUpperCase()} file`
+}
+
 /** The picture or first frame, so they can see it's the right file. */
-function Thumbnail({ file }: { file: File }) {
+function Thumbnail({ file, loading }: { file: File; loading?: boolean }) {
   const image = useRef<HTMLImageElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const type = typeOf(file)
@@ -137,11 +143,12 @@ function Thumbnail({ file }: { file: File }) {
       initial={{ opacity: 0, scale: 0.7 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 420, damping: 24, opacity: { duration: 0.15 } }}
-      className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-fill"
+      className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-fill"
     >
       {kind === 'image' && <img ref={image} alt="" className="size-full object-cover" />}
       {kind === 'video' && <video ref={video} muted playsInline preload="metadata" className="size-full object-cover" />}
       {!kind && <Glyph size={24} stroke={1.75} />}
+      {loading && <span className="upload-sheen" />}
     </motion.span>
   )
 }

@@ -16,8 +16,8 @@ const ACTIONS = [
   'submit_payment',
   'download',
 ]
-// What an editor gets a push notification for. Comments only show in their list.
-const PUSHED = ['approve_brief', 'request_changes', 'answer_fee', 'approve_version', 'submit_payment']
+// What an editor gets a push notification for.
+const PUSHED = ['comment', 'approve_brief', 'request_changes', 'answer_fee', 'approve_version', 'submit_payment']
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
 class ClientError extends Error {

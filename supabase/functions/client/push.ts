@@ -9,7 +9,7 @@ export type Push = {
   background: (work: Promise<void>) => void
 }
 
-type Waiting = { project_id: string; kind: string; title: string; client_name: string; keys: Keys; devices: Device[] }
+type Waiting = { project_id: string; kind: string; times: number; title: string; client_name: string; keys: Keys; devices: Device[] }
 
 const did: Record<string, string> = {
   brief_approved: 'approved the brief',
@@ -23,7 +23,7 @@ const did: Record<string, string> = {
 
 /**
  * Tells the editor's devices what the client just did. Shows on lock screens, so
- * never an amount, a reference number or a file.
+ * never an amount, a reference number, a file or what a comment says.
  */
 export async function pushLatest(admin: SupabaseClient, project: string, { subject, request }: Push) {
   try {
@@ -31,9 +31,10 @@ export async function pushLatest(admin: SupabaseClient, project: string, { subje
     const { data, error } = await admin.rpc('take_push', { p_project: project })
     if (error) throw error
     const waiting = data as Waiting | null
-    if (!waiting || !did[waiting.kind]) return
+    const what = waiting?.kind === 'comment' ? (waiting.times > 1 ? `left ${waiting.times} comments` : 'left a comment') : did[waiting?.kind ?? '']
+    if (!waiting || !what) return
     const message = {
-      title: `${waiting.client_name} ${did[waiting.kind]}`,
+      title: `${waiting.client_name} ${what}`,
       body: waiting.kind === 'payment_sent' ? `${waiting.title}. Check your GCash or bank app first.` : waiting.title,
       path: `/projects/${waiting.project_id}`,
       tag: `${waiting.project_id}:${waiting.kind}`,

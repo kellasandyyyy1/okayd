@@ -468,7 +468,7 @@ test('editors get a push for each decision, without money, references or files',
   await turnOn(phone.device)
 
   const { id, token, version } = await upTo('in_review')
-  await client(token, 'comment', { version_id: version, body: 'Only in the list' })
+  await client(token, 'comment', { version_id: version, body: 'Secret words' })
   assert.equal((await client(token, 'approve_version', { version_id: randomUUID() })).code, 409) // refused, so nothing to say
   await client(token, 'request_changes', { version_id: version, note: 'Bigger logo' })
   const two = await addVersion(id)
@@ -483,11 +483,11 @@ test('editors get a push for each decision, without money, references or files',
 
   const messages = await Promise.all(pushed.map(({ init }) => phone.open(init.body)))
   assert.deepEqual(messages.map(({ title }) => title), [
-    'Ana approved the brief', 'Ana asked for changes', 'Ana asked for changes', 'Ana wants an extra round',
+    'Ana approved the brief', 'Ana left a comment', 'Ana asked for changes', 'Ana asked for changes', 'Ana wants an extra round',
     'Ana accepted your add-on fee', 'Ana approved the final version', 'Ana sent a payment receipt',
   ])
   assert.deepEqual(messages[0], { title: 'Ana approved the brief', body: 'Reel', path: `/projects/${id}`, tag: `${id}:brief_approved` })
-  assert.doesNotMatch(JSON.stringify(messages.map(({ title, body }) => title + body)), /777|5000|5777|REF12345|receipt\.png/)
+  assert.doesNotMatch(JSON.stringify(messages.map(({ title, body }) => title + body)), /777|5000|5777|REF12345|receipt\.png|Secret/)
 
   // The signature names the push service and checks out against the public key.
   const [, jwt, key] = pushed[0].init.headers.authorization.match(/^vapid t=(.+), k=(.+)$/)
@@ -504,8 +504,8 @@ test('each kind of notification can be turned off', async () => {
   await editor(`update profiles set muted = '{brief_approved,changes_requested}'`)
   const { token, version } = await upTo('in_review')
   await client(token, 'request_changes', { version_id: version, note: 'Bigger logo' })
-  assert.equal(pushed.length, 0)
   // The request is off, but the note that came with it is still a comment.
+  assert.equal(pushed.length, 1)
   assert.deepEqual((await editor('select kind from notifications')).map(({ kind }) => kind), ['comment'])
   await stranger(`update profiles set muted = '{comment}' where id = $1`, [MARIA])
   assert.deepEqual((await editor('select muted from profiles where id = $1', [MARIA]))[0].muted, ['brief_approved', 'changes_requested'])
@@ -804,6 +804,27 @@ test('comments: one alert that counts, and a repeat of the same comment is not a
   assert.deepEqual(await waiting(), before)
 })
 
+test('comments are pushed as one notification that counts, until it is read or turned off', async () => {
+  await pushKey(admin)
+  const phone = await browser(FCM + 'phone')
+  const { id, token, version } = await upTo('in_review')
+  await turnOn(phone.device)
+  const say = (body: string) => client(token, 'comment', { version_id: version, body })
+  const heard = async () => (await Promise.all(pushed.splice(0).map(({ init }) => phone.open(init.body)))).map(({ title, tag }) => `${title} ${tag}`)
+
+  await say('One')
+  await say('One') // a retry says nothing new
+  await say('Two')
+  assert.deepEqual(await heard(), [`Ana left a comment ${id}:comment`, `Ana left 2 comments ${id}:comment`])
+  await editor('update notifications set read_at = now()')
+  await say('Three')
+  assert.deepEqual(await heard(), [`Ana left a comment ${id}:comment`])
+  await editor(`insert into comments (project_id, version_id, body) values ($1, $2, 'My own')`, [id, version])
+  await editor(`update profiles set muted = '{comment}'`)
+  await say('Four')
+  assert.deepEqual(await heard(), [])
+})
+
 test('revoked links, briefs taken back and deleted projects send nothing', async () => {
   await pushKey(admin)
   await turnOn((await browser(FCM + 'phone')).device)
@@ -818,6 +839,7 @@ test('revoked links, briefs taken back and deleted projects send nothing', async
   await editor('select revoke_client_link($1)', [revoked.id])
   await editor(`update projects set status = 'draft' where id = $1`, [recalled.id])
   await client(deleted.token, 'comment', { body: 'Still here' })
+  assert.equal(pushed.splice(0).length, 1)
   await editor('delete from projects where id = $1', [deleted.id])
   for (const { token } of [revoked, recalled, deleted]) await quiet(token)
 

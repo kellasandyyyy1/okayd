@@ -62,12 +62,6 @@ export function checkFile(file: File, types: string[], maxBytes: number) {
 }
 
 /** "12.3 of 48 MB" */
-export function formatProgress(loaded: number, total: number) {
-  const [size, unit] = formatSize(total).split(' ')
-  const sent = loaded / (unit === 'MB' ? MB : 1024)
-  return `${unit === 'MB' ? sent.toFixed(1) : Math.round(sent)} of ${size} ${unit}`
-}
-
 export function formatSize(bytes: number) {
   return bytes >= MB ? `${Number((bytes / MB).toFixed(1))} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
