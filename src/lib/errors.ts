@@ -54,6 +54,7 @@ export function errorMessage(error: unknown): string {
       if (/fetch|network/i.test(message) || (/FetchError$/.test(String(name)) && !status))
         return 'We can’t reach okayd. Check your connection and try again.'
       if (/exceeded the maximum allowed size/i.test(message)) return 'This file is too large.'
+      if (/bucket not found/i.test(message)) return 'Okayd has nowhere to keep files yet, so nothing can be uploaded. Its storage still needs to be set up.'
       if (/row-level security/i.test(message)) return messages.status_change_not_allowed
       // Messages written for people, thrown by our own code.
       if (error instanceof Error && error.constructor === Error) return message

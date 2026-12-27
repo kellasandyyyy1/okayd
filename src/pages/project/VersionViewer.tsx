@@ -39,7 +39,7 @@ export function VersionViewer({ versions, comments, approved, shown, onShow, pic
         <p className="min-w-0 text-muted">
           <span className="font-medium text-ink">Version {shown.number}</span>, {formatDate(shown.created_at)}
           {shown.id === approved && ', approved and locked'}
-          {shown.note && <span className="block break-words text-ink">{shown.note}</span>}
+          {shown.note && <span className="block break-words whitespace-pre-line text-ink">{shown.note}</span>}
         </p>
         {shown.final_path ? (
           <Button icon={IconDownload} loading={busy} onClick={() => run(async () => location.assign(await fileUrl('finals', shown.final_path!, shown.final_name!)))}>

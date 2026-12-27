@@ -1,18 +1,36 @@
+import type { ReactNode } from 'react'
 import { formatProgress } from '../lib/files'
 import type { useUpload } from '../lib/upload'
+import { useLayout } from '../lib/viewport'
 import { Button } from './Button'
 import { Kay } from './Kay'
 
 type Props = { upload: ReturnType<typeof useUpload>; label: string; onSubmit: () => void }
 
+/** On phone the button gets the whole width, and Kay stands at the top instead: see UploadIntro. */
 export function UploadFooter(props: Props) {
-  const { busy, error } = props.upload
+  const phone = useLayout() === 'phone'
   return (
     <div className="flex items-center gap-4">
-      <Kay state={busy ? 'uploading' : error ? 'error' : 'idle'} />
+      {!phone && <UploadKay upload={props.upload} />}
       <div className="min-w-0 flex-1">
         <Controls {...props} />
       </div>
+    </div>
+  )
+}
+
+function UploadKay({ upload: { busy, error } }: Pick<Props, 'upload'>) {
+  return <Kay state={busy ? 'uploading' : error ? 'error' : 'idle'} />
+}
+
+/** Opens an upload sheet. */
+export function UploadIntro({ upload, children }: Pick<Props, 'upload'> & { children: ReactNode }) {
+  const phone = useLayout() === 'phone'
+  return (
+    <div className="flex items-center gap-3">
+      {phone && <UploadKay upload={upload} />}
+      <p className="min-w-0 flex-1 text-pretty">{children}</p>
     </div>
   )
 }
@@ -45,10 +63,10 @@ function Controls({ upload: { busy, progress, sending, error, cancel }, label, o
   )
 }
 
-/** Sits with the form, so what went wrong stays readable while they fix it. */
+/** Stays until the next try. In a sheet it goes above the button, where it's always in view. */
 export function UploadError({ children }: { children?: string }) {
   return (
-    <p role="alert" className="text-issue empty:hidden">
+    <p role="alert" className="text-pretty text-issue empty:hidden">
       {children && `${children} Nothing you entered was lost.`}
     </p>
   )

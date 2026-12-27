@@ -7,7 +7,7 @@ import { Sheet } from '../../components/Sheet'
 import { submitPayment } from '../../lib/clientApi'
 import { cx } from '../../lib/cx'
 import { MAX_RECEIPT_BYTES, RECEIPT_TYPES } from '../../lib/files'
-import { UploadError, UploadFooter } from '../../components/UploadFooter'
+import { UploadError, UploadFooter, UploadIntro } from '../../components/UploadFooter'
 import { formatPeso } from '../../lib/money'
 import type { ClientProject, PaymentMethod } from '../../lib/types'
 import { useUpload } from '../../lib/upload'
@@ -126,13 +126,16 @@ export function ReceiptSheet({ token, project, open, onClose, onDone }: { token:
       }}
       title="Send your receipt"
       footer={
-        <UploadFooter upload={upload} label={sentBefore ? 'Send anyway' : 'Send receipt'} onSubmit={send} />
+        <div className="grid gap-3">
+          <UploadError>{upload.error}</UploadError>
+          <UploadFooter upload={upload} label={sentBefore ? 'Send anyway' : 'Send receipt'} onSubmit={send} />
+        </div>
       }
     >
-      <div className="grid gap-6">
-        <p className="text-pretty">
+      <div className="grid grid-cols-1 gap-6">
+        <UploadIntro upload={upload}>
           For your payment of <strong className="font-semibold tabular-nums">{formatPeso(project.total)}</strong> to {project.editor_name || 'your editor'}.
-        </p>
+        </UploadIntro>
         <fieldset className="grid gap-2">
           <legend className="mb-2 font-medium">Paid with</legend>
           <div className="grid grid-cols-3 gap-2">
@@ -186,7 +189,6 @@ export function ReceiptSheet({ token, project, open, onClose, onDone }: { token:
             </p>
           )}
         </div>
-        <UploadError>{upload.error}</UploadError>
       </div>
     </Sheet>
   )

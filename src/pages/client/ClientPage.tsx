@@ -365,7 +365,7 @@ function ClientProjectPage({ token, project, reload }: { token: string; project:
                     {isImage && <span className="text-muted">or tap a spot on the image</span>}
                   </div>
                 )}
-                {shown.note && <p className="max-w-[68ch] break-words">{shown.note}</p>}
+                {shown.note && <p className="max-w-[68ch] break-words whitespace-pre-line">{shown.note}</p>}
               </section>
             )}
 

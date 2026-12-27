@@ -42,12 +42,10 @@ export function typeOf(file: File) {
   return byExtension[extensionOf(file)] ?? file.type
 }
 
-/** For a file input's accept attribute: extensions work in every file picker. */
+/** For a file input's accept attribute. Computers go by extension, and phones by type, to offer photos and videos. */
 export function acceptOf(types: string[]) {
-  return Object.keys(byExtension)
-    .filter((extension) => types.includes(byExtension[extension]))
-    .map((extension) => `.${extension}`)
-    .join(',')
+  const extensions = Object.keys(byExtension).filter((extension) => types.includes(byExtension[extension]))
+  return [...extensions.map((extension) => `.${extension}`), ...types].join(',')
 }
 
 /** "JPG, PNG or WEBP" */
