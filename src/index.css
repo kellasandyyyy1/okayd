@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+
+/* data-theme is set on <html> before first paint (index.html) and by lib/theme.ts */
+:root {
+  color-scheme: light;
+  --canvas: #f5f5f5;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --fill: #ebebeb;
+  --ink: #141414;
+  --muted: #5e5e5e;
+  --on-ink: #ffffff;
+  --ink-hover: #2e2e2e;
+  --line: #e9e9e9;
+  --control: #8a8a8a;
+  --scrim: rgb(0 0 0 / 0.36);
+  --paid: #0f6b3a;
+  --paid-fill: #e3f4e9;
+  --waiting: #854800;
+  --waiting-fill: #fdf0d5;
+  --issue: #b42318;
+  --issue-fill: #fdeaea;
+  --shadow: 0 2px 6px rgb(0 0 0 / 0.05), 0 16px 40px -8px rgb(0 0 0 / 0.16);
+  /* Depth instead of outlines: a hairline, a contact shadow and a soft one. */
+  --card-line: rgb(0 0 0 / 0.06);
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -6px rgb(0 0 0 / 0.07);
+  --button-shadow: 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.08);
+  --primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(0 0 0 / 0.2), 0 4px 12px -4px rgb(0 0 0 / 0.24);
+  /* White on the gray page. On white sheets it turns gray, see below. */
+  --field: #ffffff;
+  --field-hover: #fbfbfb;
+  --field-line: rgb(0 0 0 / 0.1);
+  --field-focus: #ffffff;
+  --halo: rgb(0 0 0 / 0.08);
+  /* Dark in both themes. */
+  --stage: #121212;
+  --stage-ink: #f5f5f5;
+  --stage-muted: #a8a8a8;
+  --stage-fill: #333333;
+  --tab: #ffffff;
+  --tab-shadow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.06), 0 3px 8px -2px rgb(0 0 0 / 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0a0a0a;
+  --surface: #131313;
+  --raised: #1b1b1b;
+  --fill: #262626;
+  --ink: #f5f5f5;
+  --muted: #a3a3a3;
+  --on-ink: #0a0a0a;
+  --ink-hover: #d4d4d4;
+  --line: #292929;
+  --control: #757575;
+  --scrim: rgb(0 0 0 / 0.65);
+  --paid: #6fdc9a;
+  --paid-fill: #10281a;
+  --waiting: #f5b94d;
+  --waiting-fill: #2e220c;
+  --issue: #ff8a80;
+  --issue-fill: #341614;
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  --card-line: var(--line);
+  --card-shadow: 0 0 #0000;
+  --button-shadow: inset 0 0 0 1px var(--control);
+  --primary-shadow: 0 0 #0000;
+  --field: rgb(255 255 255 / 0.07);
+  --field-hover: rgb(255 255 255 / 0.1);
+  --field-line: rgb(255 255 255 / 0.09);
+  --field-focus: #131313;
+  --halo: rgb(255 255 255 / 0.14);
+  --tab: #363636;
+  --tab-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+/* Fields on something white need the opposite, or they'd disappear. */
+:root[data-theme="light"] :is(.bg-surface, .bg-raised, .card) {
+  --field: rgb(0 0 0 / 0.045);
+  --field-hover: rgb(0 0 0 / 0.07);
+  --field-line: rgb(0 0 0 / 0.07);
+}
+
+/* Only the breakpoints in CLAUDE.md: unprefixed = phone, tablet: 768px+, desktop: 1200px+ */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 75rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* Colors are limited to these tokens. paid / waiting / issue are for status only. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fill: var(--fill);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-muted: var(--muted);
+  --color-on-ink: var(--on-ink);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-scrim: var(--scrim);
+  --color-tab: var(--tab);
+  --color-stage: var(--stage);
+  --color-stage-ink: var(--stage-ink);
+  --color-stage-muted: var(--stage-muted);
+  --color-stage-fill: var(--stage-fill);
+  --color-field: var(--field);
+  --color-paid: var(--paid);
+  --color-paid-fill: var(--paid-fill);
+  --color-waiting: var(--waiting);
+  --color-waiting-fill: var(--waiting-fill);
+  --color-issue: var(--issue);
+  --color-issue-fill: var(--issue-fill);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --shadow-float: var(--shadow);
+  --shadow-tab: var(--tab-shadow);
+  --shadow-button: var(--button-shadow);
+  --shadow-primary: var(--primary-shadow);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+    scrollbar-color: var(--control) transparent;
+  }
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overflow: hidden;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled), [role="tab"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+}
+
+/* A white sheet resting on the canvas. */
+@utility card {
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+}
+
+/* A soft filled box to type in. It lifts to white with a crisp ring while in use. */
+@utility field {
+  border: 1px solid var(--field-line);
+  border-radius: 14px;
+  background-color: var(--field);
+  color: var(--ink);
+  caret-color: var(--ink);
+  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  /* Edge adds its own eye; fields have ours. */
+  &::-ms-reveal {
+    display: none;
+  }
+  &::placeholder {
+    transition: opacity 200ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    &:hover:not(:disabled, :focus, :focus-within) {
+      background-color: var(--field-hover);
+    }
+  }
+  /* The second one is for a box with its text area inside. */
+  &:focus, &:has(> textarea:focus) {
+    border-color: var(--ink);
+    background-color: var(--field-focus);
+    box-shadow: 0 0 0 1px var(--ink), 0 0 0 5px var(--halo);
+    /* Only seen in high contrast mode, where shadows are dropped. */
+    outline: 2px solid transparent;
+  }
+  &[aria-invalid="true"], &[data-invalid] {
+    border-color: var(--issue);
+    background-color: var(--issue-fill);
+  }
+  &[aria-invalid="true"]:focus, &[data-invalid]:has(> textarea:focus) {
+    background-color: var(--field-focus);
+    box-shadow: 0 0 0 1px var(--issue), 0 0 0 5px var(--issue-fill);
+  }
+  &:disabled {
+    color: var(--muted);
+    opacity: 0.7;
+  }
+  /* Saved details keep the app's colors instead of the browser's yellow or blue. */
+  &:autofill {
+    -webkit-text-fill-color: var(--ink);
+    transition: background-color 99999s, border-color 200ms, box-shadow 200ms;
+  }
+  @media (prefers-contrast: more) {
+    border-color: var(--control);
+  }
+}
+
+/* How big the comments may get. --panel is what was chosen, see shell/usePanel.ts. */
+[data-shell] {
+  --panel-side: clamp(280px, var(--panel), 55%);
+  --panel-below: clamp(200px, var(--panel), 75%);
+  @media (width >= 75rem) {
+    --panel-side: clamp(300px, var(--panel), 100% - 700px);
+  }
+}
+
+/* The visible area above the on-screen keyboard. Variables come from lib/viewport.ts. */
+@utility visible-area {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--visible-top, 0px);
+  height: var(--visible-height, 100dvh);
+}
+
+/* Keeps a line free under every field, so a message never pushes the form down. */
+@utility steady-notes {
+  & [data-note]:empty {
+    display: block;
+    min-height: 18px;
+  }
+}
+
+/* Turns a real form into its own skeleton while its values load. */
+@utility form-loading {
+  & :is(input, textarea) {
+    border-color: transparent;
+    background: var(--fill);
+    color: transparent;
+    animation: var(--animate-pulse);
+  }
+  & ::placeholder {
+    color: transparent;
+  }
+}
+
+/* 16 / 24 / 32 edge padding that also clears notches */
+@utility px-edge {
+  padding-left: max(var(--edge), env(safe-area-inset-left));
+  padding-right: max(var(--edge), env(safe-area-inset-right));
+}
+:root {
+  --edge: 16px;
+}
+@media (width >= 48rem) {
+  :root {
+    --edge: 24px;
+  }
+}
+@media (width >= 75rem) {
+  :root {
+    --edge: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

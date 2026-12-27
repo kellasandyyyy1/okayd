@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+    <title>Confirm your email</title>
+    <style>
+      :root { color-scheme: light dark; }
+      @media (prefers-color-scheme: dark) {
+        .page { background-color: #000000 !important; }
+        .card { background-color: #1c1c1e !important; }
+        .tile { background-color: #2c2c2e !important; }
+        .ink { color: #f5f5f5 !important; }
+        .muted { color: #aeaeb2 !important; }
+        .button { background-color: #f5f5f5 !important; }
+        .button-text { color: #0a0a0a !important; }
+      }
+    </style>
+  </head>
+  <body class="page" style="margin:0;padding:0;background-color:#f4f4f5;-webkit-text-size-adjust:100%">
+    <div style="display:none;max-height:0;overflow:hidden">Your code is inside. It works for one hour.</div>
+    <table class="page" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f4f5" style="background-color:#f4f4f5">
+      <tr>
+        <td class="ink" align="center" style="padding:36px 12px 20px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.6px;color:#0a0a0a">okayd</td>
+      </tr>
+      <tr>
+        <td align="center" style="padding:0 12px 48px">
+          <table class="card" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="#ffffff" style="width:100%;max-width:520px;background-color:#ffffff;border-radius:32px">
+            <tr>
+              <td align="center" style="padding:40px 24px 36px">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td class="muted" align="center" style="font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:#636366">
+                    <img src="https://ybjrgysnnuwexbngocma.supabase.co/storage/v1/object/public/email/kay.png" width="88" height="88" alt="Kay, the okayd mascot" style="display:block;width:88px;height:88px;margin:0 auto;border:0">
+                  </td>
+                </tr>
+                <tr>
+                  <td class="ink" align="center" style="padding:28px 0 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-0.6px;color:#0a0a0a">Confirm your email</td>
+                </tr>
+                <tr>
+                  <td class="muted" align="center" style="padding:10px 8px 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;line-height:25px;color:#636366">Enter this code in okayd to finish creating your account.</td>
+                </tr>
+                <tr>
+                  <td style="padding:32px 0 0">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td class="tile" align="center" bgcolor="#f4f4f5" style="padding:28px 12px 24px;background-color:#f4f4f5;border-radius:22px">
+                          <div class="ink" style="padding-left:5px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:38px;line-height:46px;font-weight:600;letter-spacing:5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#0a0a0a;-webkit-user-select:all;user-select:all">{{ .Token }}</div>
+                          <div class="muted" style="padding-top:8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;color:#636366">This code works for one hour</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="muted" align="center" style="padding:28px 0 0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#636366">Didn&rsquo;t request this? Ignore this email.</td>
+                </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,0 +1,70 @@
+import { cx } from '../lib/cx'
+
+/** Size it like the content it stands in for, so nothing shifts on load. */
+export function Skeleton({ className }: { className?: string }) {
+  return <span aria-hidden="true" className={cx('block animate-pulse rounded-control bg-fill', className)} />
+}
+
+export function Loading() {
+  return (
+    <span role="status" className="sr-only">
+      Loading
+    </span>
+  )
+}
+
+/** Same row heights as DataList in both of its layouts. */
+export function DataListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <div className="@container overflow-hidden card">
+      <Loading />
+      <div className="hidden h-[41px] border-b @xl:block" />
+      <div className="divide-y">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="box-content flex h-[73px] items-center justify-between gap-4 px-4 @xl:h-12">
+            <div className="grid flex-1 gap-2">
+              <Skeleton className="h-4 w-2/5" />
+              <Skeleton className="h-3 w-1/4 @xl:hidden" />
+            </div>
+            <Skeleton className="h-4 w-20" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Rows of a title over a smaller line, 64px each like the dashboard's lists. */
+export function RowsSkeleton({ rows, className = 'h-16' }: { rows: number; className?: string }) {
+  if (rows === 0) return <Skeleton className="h-[21px] w-3/5" />
+  return (
+    <div className="divide-y">
+      <Loading />
+      {Array.from({ length: rows }, (_, index) => (
+        <div key={index} className={cx('box-content grid content-center gap-2', className)}>
+          <Skeleton className="h-4 w-2/5" />
+          <Skeleton className="h-3 w-3/5" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Exactly as tall as the Stepper in both of its layouts. */
+export function StepperSkeleton() {
+  return (
+    <div className="@container">
+      <Skeleton className="h-[104px] rounded-card @lg:h-[128px]" />
+    </div>
+  )
+}
+
+export function CommentsSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <Skeleton className="h-16 w-4/5 rounded-[18px]" />
+      <Skeleton className="h-11 w-3/5 justify-self-end rounded-[18px]" />
+      <Skeleton className="h-16 w-3/4 rounded-[18px]" />
+    </div>
+  )
+}
