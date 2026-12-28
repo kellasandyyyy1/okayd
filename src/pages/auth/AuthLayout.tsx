@@ -21,7 +21,7 @@ export function AuthLayout({ form, title, intro, kay = 'idle', onSubmit, childre
   return (
     <div className="visible-area grid grid-cols-1 overflow-y-auto tablet:landscape:grid-cols-2">
       {story && (
-        <aside aria-label="How okayd works" className="sticky top-0 h-[var(--visible-height,100dvh)] min-h-[440px] min-w-0 self-start p-3 pr-0">
+        <aside aria-label="How okayd works" className="sticky top-0 h-[var(--visible-height,100dvh)] min-h-[27.5rem] min-w-0 self-start p-3 pr-0">
           <AuthStory />
         </aside>
       )}
@@ -42,7 +42,7 @@ export function AuthLayout({ form, title, intro, kay = 'idle', onSubmit, childre
             onSubmit()
           }}
           {...watch}
-          className="mx-auto grid w-full max-w-[400px] steady-notes gap-4 pt-6 tablet:my-auto tablet:pt-0"
+          className="mx-auto grid w-full max-w-[25rem] steady-notes gap-4 pt-6 tablet:my-auto tablet:pt-0"
         >
           <Kay state={secret ? 'private' : kay} />
           <div className="grid gap-2">
@@ -52,7 +52,7 @@ export function AuthLayout({ form, title, intro, kay = 'idle', onSubmit, childre
           {children}
           {footer && <div className="text-muted [&_a]:inline-flex [&_a]:h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:font-medium [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4">{footer}</div>}
         </motion.form>
-        <div className="mx-auto flex w-full max-w-[400px] flex-wrap gap-x-5 pt-6">
+        <div className="mx-auto flex w-full max-w-[25rem] flex-wrap gap-x-5 pt-6">
           <Link to="/how-it-works" className="inline-flex h-11 items-center text-xs font-medium text-muted underline underline-offset-4 transition-colors desktop:hover:text-ink">
             How it works
           </Link>
@@ -65,7 +65,7 @@ export function AuthLayout({ form, title, intro, kay = 'idle', onSubmit, childre
 
 export function FormError({ children }: { children?: string }) {
   return (
-    <p role="alert" className="min-h-[21px] text-issue">
+    <p role="alert" className="min-h-[1.3125rem] text-issue">
       {children}
     </p>
   )

@@ -37,7 +37,9 @@ export type Version = {
   id: string
   number: number
   note: string | null
-  preview_path: string
+  /** An uploaded file, or else a Google Drive link. Always one of them. */
+  preview_path: string | null
+  preview_link: string | null
   preview_type: string
   final_path: string | null
   final_name: string | null

@@ -1,5 +1,5 @@
 import { IconArrowLeft, type Icon } from '@tabler/icons-react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Button, IconButton } from '../components/Button'
@@ -24,11 +24,11 @@ export type SheetState = [open: boolean, setOpen: Dispatch<SetStateAction<boolea
 type Props = {
   title: string
   /** The screen's one primary action. shortcut is a single key, desktop only. */
-  action?: { label: string; icon?: Icon; shortcut?: string; loading?: boolean; disabled?: boolean; onClick: () => void }
+  action?: { label: string; icon?: Icon; shortcut?: string; loading?: boolean; disabled?: boolean; /** Handy, not the point of the screen: a plain button, and on phone the page places it itself. */ quiet?: boolean; onClick: () => void }
   /** For screens one level down. */
   back?: { to: string; label: string }
   /** Side panel. On phone it opens as a bottom sheet from the top bar. close: get it out of the way, to see the page. */
-  panel?: { title: string; icon: Icon; content: ReactNode | ((close: () => void) => ReactNode); footer?: ReactNode; sheet?: SheetState }
+  panel?: { title: string; icon: Icon; /** New things inside, shown on the phone's button. */ count?: number; content: ReactNode | ((close: () => void) => ReactNode); footer?: ReactNode; sheet?: SheetState }
   /** The mascot's state, or null when the content shows its own. */
   kay?: KayState | null
   /** Opens the page. On phone Kay sits next to it, and only shows with it. */
@@ -45,9 +45,12 @@ type Props = {
  */
 export function AppShell({ title, action, back, panel, kay = 'idle', intro, pending, children }: Props) {
   const { pathname } = useLocation()
-  const current = pathname.startsWith('/projects') ? '/' : nav.find(({ to }) => to === pathname)?.to
+  const inSettings = pathname.startsWith('/settings')
+  const current = pathname.startsWith('/projects') ? '/' : inSettings ? '/settings' : nav.find(({ to }) => to === pathname)?.to
   const layout = useLayout()
-  const glide = useGlide('pages', pathname, rankOf(pathname))
+  // Settings only opens page by page on phone. On wider screens its list stays put.
+  const place = inSettings && layout !== 'phone' ? '/settings' : pathname
+  const glide = useGlide('pages', place, rankOf(place))
   const { unread } = useNotifications()
   const countFor = (to: string) => (to === '/notifications' ? unread : 0)
   const ownSheet = useState(false)
@@ -96,8 +99,22 @@ export function AppShell({ title, action, back, panel, kay = 'idle', intro, pend
                 </Link>
                 <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h1>
                 {panel && (
-                  <div className="-mr-2">
-                    <IconButton icon={panel.icon} label={`Open ${panel.title.toLowerCase()}`} onClick={() => setSheetOpen(true)} />
+                  <div className="relative -mr-2">
+                    <IconButton icon={panel.icon} label={`Open ${panel.title.toLowerCase()}${panel.count ? `, ${panel.count} new` : ''}`} onClick={() => setSheetOpen(true)} />
+                    <AnimatePresence initial={false}>
+                      {Boolean(panel.count) && (
+                        <motion.span
+                          aria-hidden="true"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          exit={{ scale: 0 }}
+                          transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                          className="pointer-events-none absolute top-0 left-[1.375rem]"
+                        >
+                          <Count value={panel.count!} className="ring-2 ring-surface" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
               </>
@@ -121,7 +138,7 @@ export function AppShell({ title, action, back, panel, kay = 'idle', intro, pend
         )}
       >
         <main id="main" inert={covered} data-toast-area tabIndex={-1} className="px-edge min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain py-4 outline-none tablet:py-6 desktop:py-8">
-          <motion.div style={glide} className="mx-auto max-w-[1160px]">
+          <motion.div style={glide} className="mx-auto max-w-[72.5rem]">
             {!phone && (
               <div className="mb-6 flex min-h-11 items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-1">
@@ -134,7 +151,7 @@ export function AppShell({ title, action, back, panel, kay = 'idle', intro, pend
                   <h1 className="line-clamp-2 min-w-0 text-2xl font-semibold tracking-tight">{title}</h1>
                 </div>
                 {action && (
-                  <Button variant="primary" icon={action.icon} shortcut={action.shortcut} loading={action.loading} disabled={action.disabled} onClick={action.onClick}>
+                  <Button variant={action.quiet ? 'secondary' : 'primary'} icon={action.icon} shortcut={action.shortcut} loading={action.loading} disabled={action.disabled} onClick={action.onClick}>
                     {action.label}
                   </Button>
                 )}
@@ -163,7 +180,7 @@ export function AppShell({ title, action, back, panel, kay = 'idle', intro, pend
               <Skeleton className="h-11" />
             </div>
           )}
-          {action && (
+          {action && !action.quiet && (
             <div className="px-edge pt-3 pb-1 [[data-keyboard]_&]:pb-3">
               <Button variant="primary" icon={action.icon} loading={action.loading} disabled={action.disabled} onClick={action.onClick} className="w-full">
                 {action.label}
@@ -188,6 +205,7 @@ export function AppShell({ title, action, back, panel, kay = 'idle', intro, pend
 /** One level deeper counts as forward, and so does a tab further along. */
 function rankOf(path: string) {
   if (path.startsWith('/projects/')) return path.endsWith('/edit') ? 200 : 100
+  if (path.startsWith('/settings/')) return 50
   return Math.max(0, nav.findIndex(({ to }) => to === path))
 }
 

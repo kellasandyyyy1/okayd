@@ -1,5 +1,5 @@
 const GAP = 8
-const ROOM_ABOVE_SHEET = 64
+const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize)
 
 /**
  * Puts the toasts at the bottom of what's being scrolled ([data-toast-area]): the open
@@ -33,7 +33,7 @@ export function placeToasts(toasts: HTMLElement) {
     if (!area) return
 
     const box = area.getBoundingClientRect()
-    const width = Math.min(384, box.width - 4 * GAP)
+    const width = Math.min(24 * rem(), box.width - 4 * GAP)
     toasts.style.width = `${width}px` // first, since it decides the height
     const height = toasts.offsetHeight
     let { left, bottom } = box
@@ -42,7 +42,7 @@ export function placeToasts(toasts: HTMLElement) {
       const [frame, now] = [dialog.getBoundingClientRect(), sheet.getBoundingClientRect()]
       const fromBottom = sheet.dataset.sheet === 'bottom'
       const top = fromBottom ? frame.bottom - sheet.offsetHeight : frame.top
-      if (fromBottom && top - height >= ROOM_ABOVE_SHEET) {
+      if (fromBottom && top - height >= 4 * rem()) {
         area.style.removeProperty('border-bottom')
         return
       }

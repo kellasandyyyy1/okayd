@@ -2,10 +2,12 @@ import { IconReceipt } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
+import { PaidCheck } from '../../components/PaidCheck'
 import { TextArea } from '../../components/Input'
 import { Sheet } from '../../components/Sheet'
 import { useToast } from '../../components/toast'
 import { fileUrl, rejectPayment } from '../../lib/api'
+import { cx } from '../../lib/cx'
 import { formatDate } from '../../lib/dates'
 import { formatPeso } from '../../lib/money'
 import type { Payment, PaymentMatch } from '../../lib/types'
@@ -19,9 +21,9 @@ const states = {
   rejected: { tone: 'issue', label: 'Not received' },
 } as const
 
-type Props = { payment: Payment; matches: PaymentMatch[]; onChanged: () => Promise<void>; onTell: () => void }
+type Props = { payment: Payment; matches: PaymentMatch[]; /** The client has something to download once it's paid. */ finalReady: boolean; onChanged: () => Promise<void>; onTell: () => void }
 
-export function PaymentReview({ payment, matches, onChanged, onTell }: Props) {
+export function PaymentReview({ payment, matches, finalReady, onChanged, onTell }: Props) {
   const toast = useToast()
   const receipt = useTask()
   const { busy, run } = useTask()
@@ -30,6 +32,7 @@ export function PaymentReview({ payment, matches, onChanged, onTell }: Props) {
   const [missing, setMissing] = useState(false)
   const state = states[payment.state]
   const waiting = payment.state === 'submitted'
+  const paid = payment.state === 'confirmed'
 
   async function notReceived() {
     if (!note.trim()) return setMissing(true)
@@ -45,21 +48,33 @@ export function PaymentReview({ payment, matches, onChanged, onTell }: Props) {
   }
 
   return (
-    <section className="grid gap-4 card p-4 tablet:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">{waiting ? 'Check your GCash or bank app first' : 'Payment'}</h2>
-        <Badge status={state.tone}>{state.label}</Badge>
-      </div>
+    <section className="grid gap-5 overflow-hidden card p-4 tablet:p-6">
+      {paid ? (
+        <div className="grid justify-items-center gap-4 py-4 text-center">
+          <PaidCheck />
+          <div className="grid gap-1">
+            <h2 className="text-3xl font-semibold tracking-tight tabular-nums">{formatPeso(payment.amount)}</h2>
+            <p className="text-pretty text-muted">{finalReady ? 'Payment confirmed. Your client can download the final file.' : 'Payment confirmed. Upload the final file so your client can download it.'}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">{waiting ? 'Check your GCash or bank app first' : 'Payment'}</h2>
+          <Badge status={state.tone}>{state.label}</Badge>
+        </div>
+      )}
       {waiting && (
         <p className="max-w-[60ch] text-pretty text-muted">
           Look for {formatPeso(payment.amount)} with this reference number. A receipt image can be edited, so it isn’t proof that the money arrived.
         </p>
       )}
-      <dl className="grid grid-cols-2 gap-4 tablet:grid-cols-4 [&_dd]:break-words [&_dd]:tabular-nums [&_dt]:text-xs [&_dt]:text-muted">
-        <div>
-          <dt>Amount</dt>
-          <dd className="font-medium">{formatPeso(payment.amount)}</dd>
-        </div>
+      <dl className={cx('grid gap-4 [&_dd]:font-medium [&_dd]:break-words [&_dd]:tabular-nums [&_dt]:text-xs [&_dt]:text-muted', paid ? 'grid-cols-2 border-t pt-5 tablet:grid-cols-3' : 'grid-cols-2 tablet:grid-cols-4')}>
+        {!paid && (
+          <div>
+            <dt>Amount</dt>
+            <dd>{formatPeso(payment.amount)}</dd>
+          </div>
+        )}
         <div>
           <dt>Paid with</dt>
           <dd>{methods[payment.method]}</dd>

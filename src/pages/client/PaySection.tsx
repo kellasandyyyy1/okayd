@@ -143,7 +143,7 @@ export function ReceiptSheet({ token, project, open, onClose, onDone }: { token:
               <label
                 key={id}
                 className={cx(
-                  'relative grid h-11 cursor-pointer place-items-center rounded-[14px] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
+                  'relative grid h-11 cursor-pointer place-items-center rounded-[0.875rem] font-medium transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
                   method === id ? 'bg-ink text-on-ink' : 'bg-field',
                 )}
               >

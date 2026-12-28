@@ -173,7 +173,7 @@ async function follow(steps: Step[]) {
       await wait(300) // until the page listens for keys
       window.dispatchEvent(new KeyboardEvent('keydown', { key: step.press, ctrlKey: true, bubbles: true }))
     } else if ('click' in step) {
-      const button = await until(() => [...(document.querySelector('dialog[open]') ?? document).querySelectorAll<HTMLElement>('button')].find((item) => (item.ariaLabel ?? item.textContent)?.trim() === step.click && item.checkVisibility()))
+      const button = await until(() => [...(document.querySelector('dialog[open]') ?? document).querySelectorAll<HTMLElement>('button')].find((item) => (item.ariaLabel ?? item.textContent)?.trim().replace(/, \d+ new$/, '') === step.click && item.checkVisibility()))
       button?.click()
     } else {
       const [label, value] = step.fill

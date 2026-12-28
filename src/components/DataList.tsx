@@ -77,7 +77,7 @@ export function DataList<T>({ label, rows, columns, rowKey, selected, onSelect }
           {rows.map((row) => (
             <tr key={rowKey(row)} className={rowClass(row)}>
               {columns.map((column, index) => (
-                <td key={column.header} className={cx('h-12 px-4', column.numeric && 'text-right tabular-nums', index > 0 && !column.numeric && 'text-muted')}>
+                <td key={column.header} className={cx('h-14 px-4', column.numeric && 'text-right tabular-nums', index > 0 && !column.numeric && 'text-muted')}>
                   {index === 0 ? title(row) : column.cell(row)}
                 </td>
               ))}

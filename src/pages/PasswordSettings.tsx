@@ -1,6 +1,8 @@
+import { IconLock } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Button } from '../components/Button'
 import { CodeInput, ResendButton } from '../components/CodeInput'
+import { Row } from '../components/Group'
 import { Input } from '../components/Input'
 import { Kay } from '../components/Kay'
 import { Sheet } from '../components/Sheet'
@@ -13,7 +15,7 @@ import { CODE_MINUTES, codeError, passwordError } from '../lib/validate'
 
 const empty = { code: '', password: '' }
 
-/** Changing the password takes a code from the account's email, so an unlocked laptop isn't enough. */
+/** A row for a Group. Changing the password takes a code from the account's email, so an unlocked laptop isn't enough. */
 export function PasswordSettings() {
   const email = useSession()?.user.email ?? ''
   const toast = useToast()
@@ -77,9 +79,7 @@ export function PasswordSettings() {
 
   return (
     <>
-      <Button onClick={show} className="justify-self-start">
-        Change password
-      </Button>
+      <Row icon={IconLock} label="Change password" onClick={show} />
       <Sheet open={open} onClose={close} title={step === 'done' ? 'Password changed' : 'Change password'}>
         <form
           ref={form}

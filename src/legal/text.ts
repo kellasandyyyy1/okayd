@@ -82,6 +82,7 @@ export const privacy: Document = {
           'The other side of your project. Clients see the editor’s name, work and, once they approve it, payment details. Editors see their client’s comments, decisions and receipts.',
           'Supabase, which stores our database, files and accounts.',
           'Google (Gmail), which delivers our emails.',
+          'Google Drive, only when an editor shares a preview from there. The preview loads from Google, which sees your visit like on any Google page and may use its own cookies.',
           'Your browser’s notification service, such as Google, Apple, Mozilla or Microsoft, if you turn notifications on. The text is encrypted, so they can’t read it.',
           'Authorities, only when the law requires it.',
         ],
@@ -109,7 +110,7 @@ export const privacy: Document = {
         'okayd doesn’t use advertising or tracking cookies. It saves a few things in your browser because it needs them to work:',
         [
           'Your sign-in, so you stay signed in.',
-          'Light or dark mode, and whether notifications are on.',
+          'Light or dark mode, whether notifications are on, and which comments you’ve seen.',
           'Unfinished text, for up to 30 days. Payment details you’re typing are forgotten when you close the tab.',
           'The number of rows in a list, so pages don’t jump while loading.',
         ],

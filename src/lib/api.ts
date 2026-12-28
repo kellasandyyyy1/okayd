@@ -137,18 +137,24 @@ async function uploadAll(project: string, files: [bucket: string, file: File][],
   return paths
 }
 
-export async function addVersion(project: string, preview: File, final: File | null, note: string, options: UploadOptions) {
-  const [previewPath, finalPath] = await uploadAll(project, [['previews', preview], ...(final ? [['finals', final] as [string, File]] : [])], options)
+export async function addVersion(project: string, preview: File | { link: string }, final: File | null, note: string, options: UploadOptions) {
+  const linked = 'link' in preview
+  const files: [bucket: string, file: File][] = []
+  if (!linked) files.push(['previews', preview])
+  if (final) files.push(['finals', final])
+  const paths = files.length > 0 ? await uploadAll(project, files, options) : []
+  const finalPath = final && paths.at(-1)
   const { error } = await supabase.from('versions').insert({
     project_id: project,
     note: note.trim() || null,
-    preview_path: previewPath,
+    // Left out for files, so uploads don't depend on the column being there yet.
+    ...(linked ? { preview_link: preview.link } : { preview_path: paths[0] }),
     final_path: finalPath ?? null,
     final_name: final && final.name.slice(-200),
   })
   // 23505: these files are already a version. It was saved, but the answer got lost.
-  if (error && error.code !== '23505') throw error
-  arrived.delete(preview)
+  if (error && error.code !== '23505' && error.message !== 'version_already_added') throw error
+  if (!linked) arrived.delete(preview)
   if (final) arrived.delete(final)
 }
 
@@ -160,6 +166,11 @@ export async function setFinal(project: string, version: Version, final: File, o
 
 const URL_SECONDS = 60 * 60
 const signed = new Map<string, { url: Promise<string>; until: number }>()
+
+/** Where a version's preview opens, for its editor. */
+export async function versionUrl({ preview_link, preview_path }: Version) {
+  return preview_link ?? fileUrl('previews', preview_path!)
+}
 
 /** Reuses a link while it's fresh, so reloading data doesn't restart a playing video. */
 export function fileUrl(bucket: 'previews' | 'finals' | 'receipts' | 'payment-qr', path: string, download?: string) {

@@ -205,7 +205,7 @@ function MessageBox({ label, text, link, aside, onChange }: BoxProps) {
         )}
         {aside}
       </div>
-      <div className={cx('overflow-hidden rounded-[20px]', onChange ? 'field' : 'border')}>
+      <div className={cx('overflow-hidden rounded-[1.25rem]', onChange ? 'field' : 'border')}>
         {onChange ? (
           <textarea
             ref={area}

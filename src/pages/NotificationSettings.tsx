@@ -1,9 +1,12 @@
-import { useRef } from 'react'
+import { IconBellOff, IconDeviceMobile } from '@tabler/icons-react'
+import { useRef, useState } from 'react'
 import { Button } from '../components/Button'
+import { Group, IconTile } from '../components/Group'
 import { Switch } from '../components/Switch'
 import { useToast } from '../components/toast'
 import { getMuted, saveProfile } from '../lib/api'
 import { errorMessage } from '../lib/errors'
+import { noticeIcons } from '../lib/notifications'
 import { usePush, type PushState } from '../lib/push'
 import { useSession } from '../lib/session'
 import type { NotificationKind } from '../lib/types'
@@ -27,14 +30,16 @@ const explain: Record<PushState, string> = {
   unsupported: 'This browser can’t show notifications. Try a current version of Chrome, Edge, Firefox or Safari.',
 }
 
+const titles = { blocked: 'Blocked by your browser', install: 'Add okayd to your Home Screen', unsupported: 'Not available in this browser' }
+
 export function NotificationSettings() {
   const user = useSession()?.user.id
   if (!user) return null // signing out
   return (
-    <div className="grid gap-6">
+    <>
       <ThisDevice user={user} />
       <Types user={user} />
-    </div>
+    </>
   )
 }
 
@@ -42,23 +47,32 @@ function ThisDevice({ user }: { user: string }) {
   const toast = useToast()
   const { busy, run } = useTask()
   const { state, turnOn, turnOff } = usePush(user)
+  const [wanted, setWanted] = useState(false)
+  const allowed = state === 'on' || state === 'off'
+
+  function change(on: boolean) {
+    if (busy) return
+    setWanted(on) // moves at once, and back if the browser says no
+    void run(async () => {
+      if (!on) await turnOff()
+      else if (await turnOn()) toast({ message: 'Notifications are on for this device.' })
+    })
+  }
+
   return (
-    <section className="grid gap-3">
-      <h3 className="font-semibold">This device</h3>
-      <p className="max-w-[60ch] text-pretty text-muted" role="status">
-        {explain[state]}
-      </p>
-      {state === 'off' && (
-        <Button loading={busy} onClick={() => run(async () => (await turnOn()) && toast({ message: 'Notifications are on for this device.' }))} className="justify-self-start">
-          Turn on notifications
-        </Button>
+    <Group title="This device" note={allowed && <p role="status">{explain[state]}</p>}>
+      {allowed ? (
+        <Switch icon={IconDeviceMobile} label="Push notifications" checked={busy ? wanted : state === 'on'} onChange={change} />
+      ) : (
+        <div className="flex items-start gap-3 p-4">
+          <IconTile icon={IconBellOff} />
+          <div className="grid min-w-0 flex-1 gap-0.5" role="status">
+            <p className="font-medium">{titles[state]}</p>
+            <p className="text-pretty text-muted">{explain[state]}</p>
+          </div>
+        </div>
       )}
-      {state === 'on' && (
-        <Button loading={busy} onClick={() => run(turnOff)} className="justify-self-start">
-          Turn off on this device
-        </Button>
-      )}
-    </section>
+    </Group>
   )
 }
 
@@ -86,21 +100,17 @@ function Types({ user }: { user: string }) {
   }
 
   return (
-    <section className="grid gap-1 border-t pt-6">
-      <h3 className="font-semibold">What to tell you about</h3>
-      <p className="max-w-[60ch] text-pretty text-muted">What you turn off won’t show in your list or on your devices. Projects that need you stay on the Projects page.</p>
+    <Group title="What to tell you about" note="What you turn off won’t show in your list or on your devices. Projects that need you stay on the Projects page.">
       {error ? (
-        <div className="flex flex-wrap items-center gap-3 py-2">
+        <div className="flex flex-wrap items-center gap-3 p-4">
           <p className="text-issue">{error}</p>
           <Button onClick={reload}>Try again</Button>
         </div>
       ) : (
-        <div className="divide-y">
-          {types.map(({ label, hint, kinds }) => (
-            <Switch key={label} label={label} hint={hint} checked={muted && !kinds.every((kind) => muted.includes(kind))} onChange={(on) => change(kinds, on)} />
-          ))}
-        </div>
+        types.map(({ label, hint, kinds }) => (
+          <Switch key={label} icon={noticeIcons[kinds[0]]} label={label} hint={hint} checked={muted && !kinds.every((kind) => muted.includes(kind))} onChange={(on) => change(kinds, on)} />
+        ))
       )}
-    </section>
+    </Group>
   )
 }

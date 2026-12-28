@@ -10,11 +10,13 @@ export function ProjectSkeleton({ known, back, sheet }: { known?: ProjectSummary
   return (
     <AppShell title={known?.title ?? 'Project'} back={back} pending intro={<Skeleton className="h-6 w-64 max-w-full" />} panel={draft ? undefined : { title: 'Comments', icon: IconMessage, content: <CommentsSkeleton />, sheet }}>
       <Loading />
-      <div className="grid grid-cols-1 gap-8">
-        <StepperSkeleton />
+      <div className="grid grid-cols-1 gap-8 tablet:gap-10">
+        {known?.status === 'paid' && <Skeleton className="h-96 rounded-card tablet:h-80" />}
+        <StepperSkeleton now />
         {known?.status === 'payment_sent' && <Skeleton className="h-64 rounded-card" />}
+        {known?.status === 'brief_approved' && versions === 0 && <Skeleton className="aspect-video max-h-[44dvh] min-h-56 rounded-[1.5rem]" />}
         {versions > 0 && !draft && (
-          <div className="grid grid-cols-1 gap-4 border-t pt-6">
+          <div className="grid grid-cols-1 gap-3">
             <Skeleton className="my-3 h-5 w-24" />
             <div className="grid grid-cols-1 gap-3">
               {versions > 1 && <Skeleton className="my-1 h-11 w-48" />}
@@ -22,7 +24,7 @@ export function ProjectSkeleton({ known, back, sheet }: { known?: ProjectSummary
             </div>
           </div>
         )}
-        <div className="grid grid-cols-1 gap-4 border-t pt-6">
+        <div className="grid grid-cols-1 gap-3">
           <Skeleton className="my-3 h-5 w-24" />
           <Skeleton className="h-32" />
         </div>

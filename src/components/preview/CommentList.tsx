@@ -139,7 +139,7 @@ function Bubble({ comment, mine, ends, picked, onPick, onResolve }: BubbleProps)
   return (
     <div
       className={cx(
-        'max-w-[min(88%,56ch)] min-w-0 rounded-[18px] border px-3.5 py-2.5 transition-[border-color,box-shadow] duration-300',
+        'max-w-[min(88%,56ch)] min-w-0 rounded-[1.125rem] border px-3.5 py-2.5 transition-[border-color,box-shadow] duration-300',
         mine ? 'bg-fill' : 'bg-surface shadow-[var(--card-shadow)]',
         ends && (mine ? 'rounded-br-md' : 'rounded-bl-md'),
         picked ? 'border-ink shadow-[0_0_0_1px_var(--ink)]' : mine ? 'border-transparent' : 'border-line',
@@ -180,7 +180,7 @@ function Bubble({ comment, mine, ends, picked, onPick, onResolve }: BubbleProps)
 
 function Tick({ done }: { done: boolean }) {
   return (
-    <span aria-hidden="true" className={cx('relative grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', done ? 'border-ink' : 'border-control')}>
+    <span aria-hidden="true" className={cx('relative grid size-[1.125rem] shrink-0 place-items-center rounded-full border-[1.5px] transition-colors', done ? 'border-ink' : 'border-control')}>
       <motion.span initial={false} animate={{ scale: done ? 1 : 0 }} transition={{ type: 'spring', stiffness: 520, damping: 22 }} className="absolute -inset-px grid place-items-center rounded-full bg-ink text-on-ink">
         <IconCheck size={12} stroke={3} />
       </motion.span>

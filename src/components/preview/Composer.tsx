@@ -65,7 +65,7 @@ export function Composer({ draftKey, label, placeholder, sendLabel, hint, anchor
       </label>
       <div
         data-invalid={missing || undefined}
-        className="field flex cursor-text flex-wrap items-end justify-end overflow-hidden rounded-[22px]"
+        className="field flex cursor-text flex-wrap items-end justify-end overflow-hidden rounded-[1.375rem]"
         onClick={(event) => event.target === event.currentTarget && area.current?.focus()}
       >
         <textarea

@@ -13,7 +13,7 @@ declare global {
   }
 }
 
-const sizes = { phone: 72, tablet: 104, desktop: 128 }
+const sizes = { phone: 80, tablet: 116, desktop: 128 }
 
 // One Kay per screen: the last one placed shows, so a sheet's Kay takes over
 // from the page behind it. The others keep their space.

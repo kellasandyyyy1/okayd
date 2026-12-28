@@ -113,7 +113,7 @@ function OpenSheet({ onClose, title, footer, resizable, children }: Omit<Props, 
         }}
         className={cx(
           'relative flex min-h-0 flex-col bg-raised shadow-float',
-          phone ? cx('w-full pb-[env(safe-area-inset-bottom)]', sizes ? 'max-h-full transition-[border-radius,padding] duration-300' : 'max-h-[calc(100%-48px)]', full ? 'pt-[env(safe-area-inset-top)]' : 'rounded-t-card') : 'h-full w-[400px] border-l pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]',
+          phone ? cx('w-full pb-[env(safe-area-inset-bottom)]', sizes ? 'max-h-full transition-[border-radius,padding] duration-300' : 'max-h-[calc(100%-48px)]', full ? 'pt-[env(safe-area-inset-top)]' : 'rounded-t-card') : 'h-full w-[25rem] border-l pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)]',
         )}
       >
         <motion.header

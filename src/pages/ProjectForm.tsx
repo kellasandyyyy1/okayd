@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { IconEye, IconMinus, IconPlus } from '@tabler/icons-react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { Button } from '../components/Button'
+import { Button, IconButton } from '../components/Button'
 import { ConfirmSheet } from '../components/ConfirmSheet'
-import { FormSection } from '../components/FormSection'
 import { Input, TextArea } from '../components/Input'
 import { LoadError } from '../components/LoadError'
 import { Loading } from '../components/Skeleton'
 import { getProject, saveProject } from '../lib/api'
+import { cx } from '../lib/cx'
+import { dateIn } from '../lib/dates'
 import { useSession } from '../lib/session'
 import type { Project } from '../lib/types'
 import { useDraft } from '../lib/useDraft'
@@ -14,7 +16,9 @@ import { useFields } from '../lib/useFields'
 import { useQuery } from '../lib/useQuery'
 import { useTask } from '../lib/useTask'
 import { emailError, parseMoney } from '../lib/validate'
+import { useLayout } from '../lib/viewport'
 import { AppShell } from '../shell/AppShell'
+import { BriefPreview } from './project/BriefPreview'
 
 export function NewProject() {
   return <ProjectForm id={null} />
@@ -69,6 +73,9 @@ function ProjectForm({ id, project }: { id: string | null; project?: Project }) 
   })
   const { value: values } = draft
   const { form, field, check } = useFields(values, draft.setValue, validate)
+  const desktop = useLayout() === 'desktop'
+  const rounds = toRevisions(values.revisions)
+  const setRounds = (next: number) => field('revisions').onChange({ target: { value: String(next) } })
 
   async function submit() {
     if (!check()) return
@@ -105,35 +112,63 @@ function ProjectForm({ id, project }: { id: string | null; project?: Project }) 
         </div>
       }
       action={{ label: id ? 'Save changes' : 'Create project', loading: busy, disabled: loading, onClick: submit }}
+      // Only where there's room beside the form. Elsewhere it would take the place of the fields.
+      panel={desktop ? { title: 'What your client sees', icon: IconEye, content: <BriefPreview {...values} amount={parseMoney(values.price)} rounds={rounds} /> } : undefined}
     >
       {loading && <Loading />}
       <form
         ref={form}
         noValidate
         inert={loading}
-        className={loading ? 'form-loading' : undefined}
+        className={cx('grid grid-cols-1 desktop:max-w-[48rem] gap-4 tablet:gap-6', loading && 'form-loading')}
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
         }}
       >
-        <FormSection title="Client">
+        <FormCard title="Client">
           <Input label="Client name" autoComplete="off" maxLength={120} {...field('client')} />
           <Input kind="email" label="Client email (optional)" autoComplete="off" hint="Nothing is emailed unless you choose to." {...field('email')} />
-        </FormSection>
-        <FormSection title="Project" hint="The price locks when you send the brief.">
+        </FormCard>
+        <FormCard title="Project" hint="The price locks when you send the brief.">
           <Input label="Title" autoComplete="off" maxLength={120} {...field('title')} />
-          <div className="grid gap-x-6 gap-y-4 tablet:grid-cols-2">
-            <Input kind="money" label="Price" placeholder="0.00" {...field('price')} />
-            <Input kind="date" label="Deadline (optional)" {...field('due')} />
+          <div className="grid grid-cols-1 gap-x-6 gap-y-3 tablet:grid-cols-2">
+            <Input kind="money" label="Price" placeholder="0.00" className="h-14 text-xl font-semibold tracking-tight desktop:text-xl" {...field('price')} />
+            <div className="relative">
+              <Input kind="number" label="Revision limit" maxLength={2} hint="Rounds of changes the price covers." className="h-14 px-14 text-center text-xl font-semibold tabular-nums desktop:text-xl" {...field('revisions')} />
+              {/* Over the ends of the field, which starts under its label. */}
+              <div className="pointer-events-none absolute inset-x-1.5 top-7 flex h-14 items-center justify-between *:pointer-events-auto">
+                <IconButton icon={IconMinus} label="One round fewer" disabled={busy || rounds === 0} onClick={() => setRounds(Math.max(0, (rounds ?? 1) - 1))} />
+                <IconButton icon={IconPlus} label="One round more" disabled={busy || rounds === 50} onClick={() => setRounds(Math.min(50, (rounds ?? -1) + 1))} />
+              </div>
+            </div>
           </div>
-          <Input kind="number" label="Revision limit" maxLength={2} hint="How many rounds of changes the price covers after the first preview." {...field('revisions')} />
-        </FormSection>
-        <FormSection title="Brief" hint="Your client approves this before you start.">
-          <TextArea label="Goal" rows={3} maxLength={2000} placeholder="What the work is for and who will see it" {...field('goal')} />
-          <TextArea label="What you’ll deliver" rows={4} maxLength={2000} placeholder="Length, sizes, formats and number of files" {...field('deliverables')} />
-          <TextArea label="References (optional)" rows={2} maxLength={2000} placeholder="Links to examples or brand files" {...field('links')} />
-        </FormSection>
+          <div className="grid gap-3">
+            <Input kind="date" label="Deadline (optional)" {...field('due')} />
+            <div role="group" aria-label="Quick deadlines" className="-mt-5 flex flex-wrap gap-2">
+              {quick.map(({ label, days }) => {
+                const date = dateIn(days)
+                const chosen = values.due === date
+                return (
+                  <button
+                    key={days}
+                    type="button"
+                    aria-pressed={chosen}
+                    onClick={() => field('due').onChange({ target: { value: chosen ? '' : date } })}
+                    className={cx('h-11 rounded-full px-4 font-medium transition-[background-color,color,scale] duration-200 active:scale-95', chosen ? 'bg-ink text-on-ink' : 'bg-fill desktop:hover:bg-line')}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </FormCard>
+        <FormCard title="Brief" hint="Your client approves this before you start.">
+          <TextArea label="Goal" rows={2} className="field-sizing-content min-h-20" maxLength={2000} placeholder="What the work is for and who will see it" {...field('goal')} />
+          <TextArea label="What you’ll deliver" rows={3} className="field-sizing-content min-h-28" maxLength={2000} placeholder="Length, sizes, formats and number of files" {...field('deliverables')} />
+          <TextArea label="References (optional)" rows={2} className="field-sizing-content min-h-20" maxLength={2000} placeholder="Links to examples or brand files" {...field('links')} />
+        </FormCard>
         {/* Lets Enter submit from any field; the visible button is in the shell. */}
         <button type="submit" hidden />
       </form>
@@ -151,5 +186,23 @@ function ProjectForm({ id, project }: { id: string | null; project?: Project }) 
         <p>{id ? 'Your changes go away and the saved project stays as it is.' : 'Everything you typed here goes away.'} You can’t undo this.</p>
       </ConfirmSheet>
     </AppShell>
+  )
+}
+
+const quick = [
+  { label: '3 days', days: 3 },
+  { label: '1 week', days: 7 },
+  { label: '2 weeks', days: 14 },
+]
+
+function FormCard({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="grid grid-cols-1 gap-5 rounded-[1.5rem] card p-4 tablet:p-6">
+      <div className="grid gap-1">
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        {hint && <p className="text-pretty text-muted">{hint}</p>}
+      </div>
+      <div className="steady-notes grid grid-cols-1 content-start gap-3">{children}</div>
+    </section>
   )
 }

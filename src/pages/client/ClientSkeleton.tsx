@@ -19,11 +19,11 @@ export function ClientSkeleton() {
           <Loading />
           <div className="grid gap-2">
             {/* As tall as Kay, who stands next to these. */}
-            <div className="grid h-[72px] content-center gap-2 tablet:h-[104px] desktop:h-[128px]">
+            <div className="grid h-[80px] content-center gap-2 tablet:h-[116px] desktop:h-[128px]">
               <Skeleton className="h-6 w-20" />
               <Skeleton className="h-7 w-56" />
             </div>
-            <Skeleton className="h-[42px] max-w-[68ch] tablet:h-[21px]" />
+            <Skeleton className="h-[2.625rem] max-w-[68ch] tablet:h-[1.3125rem]" />
           </div>
           <StepperSkeleton />
           <div className="grid grid-cols-1 gap-3">

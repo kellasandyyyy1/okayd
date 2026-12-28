@@ -59,7 +59,7 @@ export default function App() {
                   <Route path="/projects/:id/edit" element={<EditProject />} />
                   <Route path="/payments" element={<Payments />} />
                   <Route path="/notifications" element={<Notifications />} />
-                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/settings/:section?" element={<Settings />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
                 {/* Open to everyone, clients included. */}

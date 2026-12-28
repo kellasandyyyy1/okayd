@@ -18,10 +18,10 @@ export function DataListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="@container overflow-hidden card">
       <Loading />
-      <div className="hidden h-[41px] border-b @xl:block" />
+      <div className="hidden h-[calc(2.5rem+1px)] border-b @xl:block" />
       <div className="divide-y">
         {Array.from({ length: rows }, (_, index) => (
-          <div key={index} className="box-content flex h-[73px] items-center justify-between gap-4 px-4 @xl:h-12">
+          <div key={index} className="box-content flex h-[calc(4.5rem+1px)] items-center justify-between gap-4 px-4 @xl:h-14">
             <div className="grid flex-1 gap-2">
               <Skeleton className="h-4 w-2/5" />
               <Skeleton className="h-3 w-1/4 @xl:hidden" />
@@ -35,10 +35,10 @@ export function DataListSkeleton({ rows = 3 }: { rows?: number }) {
 }
 
 /** Rows of a title over a smaller line, 64px each like the dashboard's lists. */
-export function RowsSkeleton({ rows, className = 'h-16' }: { rows: number; className?: string }) {
-  if (rows === 0) return <Skeleton className="h-[21px] w-3/5" />
+export function RowsSkeleton({ rows, className = 'h-16', plain }: { rows: number; className?: string; /** No lines between them. */ plain?: boolean }) {
+  if (rows === 0) return <Skeleton className="h-[1.3125rem] w-3/5" />
   return (
-    <div className="divide-y">
+    <div className={plain ? undefined : 'divide-y'}>
       <Loading />
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className={cx('box-content grid content-center gap-2', className)}>
@@ -51,10 +51,10 @@ export function RowsSkeleton({ rows, className = 'h-16' }: { rows: number; class
 }
 
 /** Exactly as tall as the Stepper in both of its layouts. */
-export function StepperSkeleton() {
+export function StepperSkeleton({ now }: { now?: boolean }) {
   return (
     <div className="@container">
-      <Skeleton className="h-[104px] rounded-card @lg:h-[128px]" />
+      <Skeleton className={cx('rounded-card @lg:h-[8rem]', now ? 'h-[7.5rem]' : 'h-[6.5rem]')} />
     </div>
   )
 }
@@ -62,9 +62,9 @@ export function StepperSkeleton() {
 export function CommentsSkeleton() {
   return (
     <div className="grid gap-4">
-      <Skeleton className="h-16 w-4/5 rounded-[18px]" />
-      <Skeleton className="h-11 w-3/5 justify-self-end rounded-[18px]" />
-      <Skeleton className="h-16 w-3/4 rounded-[18px]" />
+      <Skeleton className="h-16 w-4/5 rounded-[1.125rem]" />
+      <Skeleton className="h-11 w-3/5 justify-self-end rounded-[1.125rem]" />
+      <Skeleton className="h-16 w-3/4 rounded-[1.125rem]" />
     </div>
   )
 }

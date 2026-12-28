@@ -48,7 +48,7 @@ export function FileInput({ label, hint, error, types, maxBytes, file, onChange,
           if (!disabled) choose(event.dataTransfer.files[0])
         }}
         className={cx(
-          'relative flex min-h-18 items-center gap-3 rounded-[18px] border pl-3 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink',
+          'relative flex min-h-18 items-center gap-3 rounded-[1.125rem] border pl-3 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ink',
           file ? 'border-(--field-line)' : 'border-dashed',
           over ? 'border-ink bg-fill' : shown ? 'border-issue bg-issue-fill' : file ? 'bg-field' : 'border-control bg-field active:bg-fill desktop:hover:border-ink',
         )}

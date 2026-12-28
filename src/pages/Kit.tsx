@@ -184,7 +184,7 @@ export default function Kit() {
         </Section>
 
         <Section title="Inputs">
-          <div className="grid gap-6 tablet:max-w-[480px]">
+          <div className="grid gap-6 tablet:max-w-[30rem]">
             <Input label="Project name" placeholder="Wedding highlight film" />
             <Input kind="email" label="Client email" placeholder="client@example.com" hint="We’ll send the private link here." />
             <Input kind="money" label="Price" placeholder="0.00" defaultValue="18,500.00" />

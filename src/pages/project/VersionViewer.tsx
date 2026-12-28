@@ -1,8 +1,9 @@
 import { IconDownload, IconUpload } from '@tabler/icons-react'
 import { Button } from '../../components/Button'
+import { DriveLink } from '../../components/preview/DrivePlayer'
 import { MediaStage, type Picked } from '../../components/preview/MediaStage'
 import { VersionCarousel } from '../../components/preview/VersionCarousel'
-import { fileUrl } from '../../lib/api'
+import { fileUrl, versionUrl } from '../../lib/api'
 import { formatDate } from '../../lib/dates'
 import type { Comment, Version } from '../../lib/types'
 import { useTask } from '../../lib/useTask'
@@ -27,7 +28,7 @@ export function VersionViewer({ versions, comments, approved, shown, onShow, pic
           <MediaStage
             number={version.number}
             type={version.preview_type}
-            loadUrl={() => fileUrl('previews', version.preview_path)}
+            loadUrl={() => versionUrl(version)}
             active={active}
             comments={comments.filter((comment) => comment.version_id === version.id)}
             picked={picked}
@@ -35,6 +36,7 @@ export function VersionViewer({ versions, comments, approved, shown, onShow, pic
           />
         )}
       </VersionCarousel>
+      {shown.preview_link && <DriveLink url={shown.preview_link} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="min-w-0 text-muted">
           <span className="font-medium text-ink">Version {shown.number}</span>, {formatDate(shown.created_at)}

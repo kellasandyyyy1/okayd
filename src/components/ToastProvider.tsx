@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         ref={layer}
         popover="manual"
         role="status"
-        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+64px)] bottom-auto m-0 mx-auto w-[calc(100%-32px)] max-w-96 bg-transparent pt-2 text-ink desktop:top-auto desktop:bottom-4"
+        className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4rem)] bottom-auto m-0 mx-auto w-[calc(100%-32px)] max-w-96 bg-transparent pt-2 text-ink desktop:top-auto desktop:bottom-4"
       >
         <AnimatePresence initial={false}>
           {items.map((item) => (

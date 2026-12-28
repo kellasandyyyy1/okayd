@@ -27,7 +27,7 @@ export default function Legal({ page }: { page: keyof typeof documents }) {
   return (
     <div key={page} className="visible-area overflow-y-auto pt-[env(safe-area-inset-top)] scroll-smooth motion-reduce:scroll-auto">
       <header className="px-edge border-b bg-surface">
-        <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between gap-3">
+        <div className="mx-auto flex h-14 max-w-[65rem] items-center justify-between gap-3">
           <Link to="/" aria-label="okayd home" className="flex h-11 items-center rounded-control">
             <Logo />
           </Link>
@@ -36,7 +36,7 @@ export default function Legal({ page }: { page: keyof typeof documents }) {
           </div>
         </div>
       </header>
-      <div className="px-edge mx-auto max-w-[1104px] pt-6 pb-[max(48px,env(safe-area-inset-bottom))] tablet:pt-10 desktop:grid desktop:grid-cols-[240px_minmax(0,680px)] desktop:gap-16">
+      <div className="px-edge mx-auto max-w-[69rem] pt-6 pb-[max(48px,env(safe-area-inset-bottom))] tablet:pt-10 desktop:grid desktop:grid-cols-[240px_minmax(0,680px)] desktop:gap-16">
         {desktop && (
           <div className="sticky top-10 self-start">
             <Pages page={page} />
@@ -90,7 +90,7 @@ export default function Legal({ page }: { page: keyof typeof documents }) {
 
 function Pages({ page }: { page: string }) {
   return (
-    <nav aria-label="Privacy and terms" className="grid max-w-[400px] grid-cols-2 gap-1 rounded-card bg-fill p-1">
+    <nav aria-label="Privacy and terms" className="grid max-w-[25rem] grid-cols-2 gap-1 rounded-card bg-fill p-1">
       {[
         { id: 'privacy', label: 'Privacy' },
         { id: 'terms', label: 'Terms' },

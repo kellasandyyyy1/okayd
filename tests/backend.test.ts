@@ -10,6 +10,7 @@ import { handle } from '../supabase/functions/client/handler.ts'
 import { messageHtml } from '../supabase/functions/send-email/html.ts'
 import { handle as emailHandler, type Setup } from '../supabase/functions/send-email/handler.ts'
 import { handle as pushKey } from '../supabase/functions/push-key/handler.ts'
+import { driveError, drivePreview } from '../src/lib/drive.ts'
 
 const migrations = new URL('../supabase/migrations/', import.meta.url)
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
@@ -888,4 +889,51 @@ test('a double tap on Send email sends one, and a lost try can be repeated', asy
   assert.equal(second.error, 'email_sending')
   await db.query(`update client_emails set created_at = now() - interval '2 minutes'`) // the function stopped halfway
   assert.equal((await begin()).to, 'ana@example.com')
+})
+
+test('a preview can be a Google Drive file, and nothing else', async () => {
+  const { id, token } = await upTo('in_review')
+  const link = 'https://drive.google.com/file/d/1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ/preview'
+  const add = (value: string) => editor('insert into versions (project_id, preview_link) values ($1, $2) returning *', [id, value])
+  const [row] = await add(link)
+  assert.equal(row.number, 2)
+  assert.equal(row.preview_type, 'link/drive')
+  assert.equal(row.preview_path, null)
+  await assert.rejects(add(link), /version_already_added/) // the same request, sent again
+
+  const { versions } = (await client(token, 'view')).body
+  assert.equal(versions[0].preview_url, link)
+  assert.match(versions[1].preview_url, /^signed:/)
+  assert.ok(!('preview_link' in versions[0]) && !('preview_path' in versions[0]))
+
+  for (const bad of [
+    'https://evil.example/file/d/1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ/preview',
+    'https://drive.google.com.evil.example/file/d/1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ/preview',
+    'javascript:alert(1)',
+    `${link}?x=1`,
+    `${link}\nhttps://evil.example`,
+  ])
+    await assert.rejects(add(bad), /check constraint/, bad)
+  await assert.rejects(editor('insert into versions (project_id) values ($1)', [id]), /file_|versions_one_preview|not_uploaded/)
+  await assert.rejects(editor('insert into versions (project_id, preview_path, preview_link) values ($1, $2, $3)', [id, await upload('previews', id), link.replace('1l_', '2l_')]), /versions_one_preview/)
+  await assert.rejects(editor('update versions set preview_link = $1 where project_id = $2', [link, id]), /permission denied/)
+})
+
+test('Drive links in every shape people copy them', () => {
+  const id = '1l_5RK28JRL19wpT22B-DY9We3TVXnnQQ'
+  const player = `https://drive.google.com/file/d/${id}/preview`
+  for (const good of [
+    `https://drive.google.com/file/d/${id}/view?usp=sharing`,
+    ` https://drive.google.com/file/d/${id}/view?usp=drive_link `,
+    `drive.google.com/file/d/${id}`,
+    `https://drive.google.com/file/u/1/d/${id}/edit`,
+    `https://drive.google.com/open?id=${id}&usp=drive_copy`,
+    `https://drive.google.com/uc?export=download&id=${id}`,
+  ])
+    assert.equal(drivePreview(good), player, good)
+  assert.equal(drivePreview(`https://drive.google.com/file/d/${id}/view?resourcekey=0-abc_D`), `${player}?resourcekey=0-abc_D`)
+  for (const bad of ['', 'hello', `https://drive.google.com/drive/folders/${id}`, `https://docs.google.com/document/d/${id}/edit`, `https://evil.example/file/d/${id}/view`, `https://drive.google.com@evil.example/file/d/${id}/view`]) {
+    assert.equal(drivePreview(bad), undefined, bad)
+    assert.ok(driveError(bad))
+  }
 })

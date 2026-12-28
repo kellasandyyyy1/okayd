@@ -9,6 +9,7 @@ import {
   IconShieldCheck,
   IconTag,
   IconTrash,
+  IconPhotoPlus,
   IconUpload,
   type Icon,
 } from '@tabler/icons-react'
@@ -24,13 +25,17 @@ import type { Picked } from '../components/preview/MediaStage'
 import { Stepper } from '../components/Stepper'
 import { useToast } from '../components/toast'
 import { confirmPayment, createClientLink, deleteProject, getClientLink, getProject, listPaymentMatches, revokeClientLink, setResolved, setStatus } from '../lib/api'
+import { cx } from '../lib/cx'
 import { describeDeadline } from '../lib/dates'
+import { checkFile, MAX_WORK_BYTES, PREVIEW_TYPES } from '../lib/files'
 import { hasDeadline, openChange, statusOf } from '../lib/flow'
 import { formatPeso } from '../lib/money'
 import { currentStep, steps } from '../lib/steps'
 import type { Comment, PaymentMatch, Project as ProjectData, ProjectStatus, ProjectSummary } from '../lib/types'
 import { peek, useQuery } from '../lib/useQuery'
+import { useNewComments } from '../lib/useNewComments'
 import { useTask } from '../lib/useTask'
+import { useLayout } from '../lib/viewport'
 import { AppShell, type SheetState } from '../shell/AppShell'
 import { EditorComments, ReplyForm } from './project/Comments'
 import { FeeSheet } from './project/FeeSheet'
@@ -39,6 +44,29 @@ import { PaymentReview } from './project/PaymentReview'
 import { ProjectSkeleton } from './project/ProjectSkeleton'
 import { UploadSheet, type UploadTarget } from './project/UploadSheet'
 import { VersionViewer } from './project/VersionViewer'
+
+/** What the current step means for the editor. Titles fit one line on a phone. */
+function nowFor({ status, client_name: client, versions, comments }: ProjectData, finalReady: boolean) {
+  const open = comments.filter((comment) => comment.author === 'client' && !comment.resolved_at).length
+  switch (status) {
+    case 'draft':
+      return { title: 'Send the brief', text: `${client} approves it before you start.` }
+    case 'brief_sent':
+      return { title: 'With your client', text: `Waiting for ${client} to approve the brief.` }
+    case 'brief_approved':
+      return { title: 'Upload the preview', text: `${client} approved the brief. You can start.` }
+    case 'in_review':
+      return open
+        ? { title: open === 1 ? '1 comment to answer' : `${open} comments to answer`, text: `${client} is looking at version ${versions[0]?.number}.` }
+        : { title: 'With your client', text: `${client} is looking at version ${versions[0]?.number}.` }
+    case 'approved':
+      return { title: 'Waiting for payment', text: `${client} approved the work and can pay you now.` }
+    case 'payment_sent':
+      return { title: 'Check the payment', text: `${client} sent a receipt. Confirm it once the money is in.` }
+    case 'paid':
+      return finalReady ? { title: 'Paid and unlocked', text: 'Every step is finished.' } : { title: 'Add the final file', text: `${client} paid and is waiting for it.` }
+  }
+}
 
 const back = { to: '/', label: 'Back to projects' }
 
@@ -91,6 +119,7 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
   const { busy, run } = useTask()
   const [asking, setAsking] = useState<Asking>(null)
   const [upload, setUpload] = useState<UploadTarget | null>(null)
+  const [dropped, setDropped] = useState<File>()
   const [viewing, setViewing] = useState<string>()
   const [picked, setPicked] = useState<Picked>()
 
@@ -102,6 +131,9 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
   const roundsUsed = project.change_requests.filter((request) => request.included).length
   const commenting = status === 'brief_sent' || status === 'brief_approved' || status === 'in_review'
   const badge = statusOf(project)
+  // Beside the page on wider screens, so already in sight there.
+  const beside = useLayout() !== 'phone'
+  const fresh = useNewComments(project.id, project.comments, status !== 'draft' && (beside || sheet[0]))
 
   const pick = (id: string) => setPicked({ id, nonce: Date.now() })
   const goTo = (comment: Comment) => {
@@ -174,6 +206,8 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
   else if (change?.state === 'fee_offered') action = { label: 'Copy message', icon: IconCopy, onClick: tellClient }
   else if (approved && !approved.final_path && status !== 'payment_sent') action = { label: 'Upload final file', icon: IconUpload, onClick: () => setUpload(approved) }
 
+  const paymentCard = payment && <PaymentReview payment={payment} matches={matches} finalReady={Boolean(approved?.final_path)} onChanged={reload} onTell={tellClient} />
+
   // The states that mean something here. Any other step is Kay at rest.
   const refused = payment?.state === 'rejected'
   const kay = change && change.state !== 'fee_offered' ? 'attention' : status === 'approved' && !refused ? 'celebrate' : status === 'payment_sent' ? 'waiting' : status === 'paid' ? 'unlocked' : 'idle'
@@ -198,6 +232,7 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
           : {
               title: 'Comments',
               icon: IconMessage,
+              count: fresh,
               sheet,
               content: (close) => (
                 <EditorComments
@@ -214,8 +249,9 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
             }
       }
     >
-      <div className="grid grid-cols-1 gap-8">
-        <Stepper label="Project progress" steps={steps} current={currentStep[status]} />
+      <div className="grid grid-cols-1 gap-8 tablet:gap-10">
+        {status === 'paid' && paymentCard}
+        <Stepper label="Project progress" steps={steps} current={currentStep[status]} now={change ? undefined : nowFor(project, Boolean(approved?.final_path))} />
 
         {change && (
           <section className="grid gap-3 card p-4 tablet:p-6">
@@ -237,7 +273,19 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
           </section>
         )}
 
-        {payment && <PaymentReview payment={payment} matches={matches} onChanged={reload} onTell={tellClient} />}
+        {status !== 'paid' && paymentCard}
+
+        {status === 'brief_approved' && versions.length === 0 && (
+          <FirstPreview
+            onChoose={() => setUpload('version')}
+            onDrop={(file) => {
+              const problem = checkFile(file, PREVIEW_TYPES, MAX_WORK_BYTES)
+              if (problem) return toast({ status: 'issue', message: problem })
+              setDropped(file)
+              setUpload('version')
+            }}
+          />
+        )}
 
         {versions.length > 0 && shown && (
           <Section
@@ -316,7 +364,11 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
       <UploadSheet
         project={project}
         target={upload}
-        onClose={() => setUpload(null)}
+        dropped={dropped}
+        onClose={() => {
+          setUpload(null)
+          setDropped(undefined)
+        }}
         onDone={() => {
           if (upload === 'version') setViewing(undefined) // back to the newest
           return reload()
@@ -385,11 +437,48 @@ function ProjectPage({ project, link, matches, reload, onResolve, sheet }: { pro
   )
 }
 
+/** Where the preview will be. The whole frame opens the upload window, or takes a file dropped on it. */
+function FirstPreview({ onChoose, onDrop }: { onChoose: () => void; onDrop: (file: File) => void }) {
+  const [over, setOver] = useState(false)
+  return (
+    <button
+      type="button"
+      onClick={onChoose}
+      onDragOver={(event) => {
+        event.preventDefault()
+        setOver(true)
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault()
+        setOver(false)
+        const file = event.dataTransfer.files[0]
+        if (file) onDrop(file)
+      }}
+      className={cx(
+        'group grid aspect-video max-h-[44dvh] min-h-56 w-full place-content-center justify-items-center gap-4 rounded-[1.5rem] border-2 border-dashed p-6 text-center transition-[background-color,border-color,scale] duration-300 active:scale-[0.99]',
+        over ? 'scale-[1.01] border-ink bg-fill' : 'border-control/50 desktop:hover:border-control desktop:hover:bg-surface',
+      )}
+    >
+      <span aria-hidden="true" className={cx('grid size-16 place-items-center rounded-[1.25rem] bg-surface shadow-button transition-transform duration-300 desktop:group-hover:-translate-y-1', over && '-translate-y-1')}>
+        <IconPhotoPlus size={28} stroke={1.5} />
+      </span>
+      <span className="grid gap-1">
+        <span className="text-lg font-semibold tracking-tight">{over ? 'Let go to add it' : 'Your first preview goes here'}</span>
+        <span className="max-w-[44ch] text-pretty text-muted">
+          <span className="desktop:hidden">Tap to choose</span>
+          <span className="hidden desktop:inline">Drop it here or click to choose</span> an image, video or PDF, or add a Google Drive link. We add the watermark to images.
+        </span>
+      </span>
+    </button>
+  )
+}
+
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section className="grid grid-cols-1 gap-4 border-t pt-6">
+    <section className="grid grid-cols-1 gap-3">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
         {aside}
       </div>
       {children}

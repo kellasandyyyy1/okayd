@@ -7,12 +7,14 @@ type Props = {
   onClose: () => void
   title: string
   confirmLabel: string
+  /** Makes the confirm button red. */
+  danger?: boolean
   busy: boolean
   onConfirm: () => void
   children: ReactNode
 }
 
-export function ConfirmSheet({ open, onClose, title, confirmLabel, busy, onConfirm, children }: Props) {
+export function ConfirmSheet({ open, onClose, title, confirmLabel, danger, busy, onConfirm, children }: Props) {
   return (
     <Sheet
       open={open}
@@ -20,7 +22,7 @@ export function ConfirmSheet({ open, onClose, title, confirmLabel, busy, onConfi
       title={title}
       footer={
         <div className="flex gap-3">
-          <Button variant="primary" loading={busy} onClick={onConfirm} className="flex-1 tablet:flex-none">
+          <Button variant={danger ? 'danger' : 'primary'} loading={busy} onClick={onConfirm} className="flex-1 tablet:flex-none">
             {confirmLabel}
           </Button>
           <Button disabled={busy} onClick={onClose} className="flex-1 tablet:flex-none">

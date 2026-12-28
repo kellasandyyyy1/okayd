@@ -118,20 +118,22 @@ async function run(admin: SupabaseClient, project: string, action: string, body:
   }
 }
 
-type Version = { preview_path?: string; preview_url?: string | null }
+type Version = { preview_path?: string | null; preview_link?: string | null; preview_url?: string | null }
 
 async function view(admin: SupabaseClient, project: string) {
   const data = await rpc(admin, 'client_view', { p_project: project })
   const versions: Version[] = data.versions
-  if (versions.length > 0) {
-    const paths = versions.map((version) => version.preview_path!)
+  const paths = versions.flatMap((version) => version.preview_path ?? [])
+  const urls = new Map<string | null, string>()
+  if (paths.length > 0) {
     const { data: signed, error } = await admin.storage.from('previews').createSignedUrls(paths, PREVIEW_URL_SECONDS)
     if (error) throw error
-    const urls = new Map(signed.map((item) => [item.path, item.signedUrl]))
-    for (const version of versions) {
-      version.preview_url = urls.get(version.preview_path!) ?? null
-      delete version.preview_path
-    }
+    for (const item of signed) urls.set(item.path, item.signedUrl)
+  }
+  for (const version of versions) {
+    version.preview_url = version.preview_link ?? urls.get(version.preview_path!) ?? null
+    delete version.preview_path
+    delete version.preview_link
   }
   if (data.pay_to) {
     const { qr_path, ...payTo } = data.pay_to

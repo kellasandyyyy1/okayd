@@ -1,5 +1,6 @@
+import { IconCheck, IconMessage, IconPencil, IconReceipt, IconRepeat, IconRosetteDiscountCheck, IconTag, IconTagOff, type Icon } from '@tabler/icons-react'
 import { createContext, useContext } from 'react'
-import type { Notification } from './types'
+import type { Notification, NotificationKind } from './types'
 
 type Value = {
   /** undefined while loading. Newest first. */
@@ -14,6 +15,17 @@ export const NotificationsContext = createContext<Value>({ unread: 0, reload: as
 
 export function useNotifications() {
   return useContext(NotificationsContext)
+}
+
+export const noticeIcons: Record<NotificationKind, Icon> = {
+  payment_sent: IconReceipt,
+  changes_requested: IconPencil,
+  extra_round_requested: IconRepeat,
+  version_approved: IconRosetteDiscountCheck,
+  brief_approved: IconCheck,
+  fee_accepted: IconTag,
+  fee_declined: IconTagOff,
+  comment: IconMessage,
 }
 
 /** What happened, in one line. */

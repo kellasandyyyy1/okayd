@@ -14,21 +14,21 @@ export function Guide() {
   const go = (to: number) => setAt(Math.max(0, Math.min(story.length - 1, to)))
   return (
     <section aria-label="How a project goes" className="@container">
-      <div className="grid grid-cols-1 overflow-hidden card @2xl:grid-cols-2">
+      <div className="grid grid-cols-1 overflow-hidden rounded-[1.5rem] card @2xl:grid-cols-2">
         <motion.div
           onPanEnd={(_, { offset }) => Math.abs(offset.x) > 40 && Math.abs(offset.x) > Math.abs(offset.y) && go(at + (offset.x < 0 ? 1 : -1))}
-          className="touch-pan-y bg-canvas px-5 py-4 @2xl:order-last @2xl:content-center @2xl:p-8"
+          className="touch-pan-y bg-fill/60 px-5 py-4 @2xl:order-last @2xl:content-center @2xl:p-8"
         >
           <Scene at={at} />
         </motion.div>
         <div className="flex flex-col gap-4 p-4 @2xl:justify-between @2xl:gap-8 @2xl:p-8">
           <StoryBar at={at} onPick={go} />
           {/* All of them share one place, so the card keeps its height from step to step. */}
-          <div aria-live="polite" className="grid">
+          <div aria-live="polite" className="grid overflow-x-clip">
             {story.map(({ label, who, title, text }, index) => (
-              <div key={label} className={cx('col-start-1 row-start-1 grid content-start justify-items-start gap-2 transition-opacity duration-300', index === at ? '' : 'invisible opacity-0')}>
+              <div key={label} className={cx('col-start-1 row-start-1 grid content-start justify-items-start gap-2 transition-[opacity,translate] duration-500', index === at ? '' : cx('invisible opacity-0', index < at ? '-translate-x-6' : 'translate-x-6'))}>
                 <Badge status="neutral">{who === 'you' ? 'You do this' : 'Your client does this'}</Badge>
-                <h3 className="mt-1 text-xl font-semibold tracking-tight">{title}</h3>
+                <h3 className="mt-1 text-2xl font-semibold tracking-tight">{title}</h3>
                 <p className="text-base text-pretty text-muted">{text}</p>
               </div>
             ))}

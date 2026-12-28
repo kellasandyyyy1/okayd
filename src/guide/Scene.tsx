@@ -23,7 +23,7 @@ export function Scene({ at }: { at: number }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -30, scale: 0.94, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}
           transition={{ ...SOFT, opacity: FADE }}
-          className="col-start-1 row-start-1 w-full max-w-[340px]"
+          className="col-start-1 row-start-1 w-full max-w-[21.25rem]"
         >
           <Picture />
         </motion.div>
@@ -209,13 +209,13 @@ export function StoryBar({ at, onPick, progress, className, dark }: { at: number
   return (
     <ol aria-label="Steps" className={cx('flex gap-2 max-[359px]:gap-1', className)}>
       {story.map(({ label }, index) => (
-        <li key={label} className="min-w-11 flex-auto">
+        <li key={label} className="min-w-fit flex-auto">
           <button
             type="button"
             aria-current={index === at ? 'step' : undefined}
             onClick={() => onPick(index)}
             className={cx(
-              'grid h-11 w-full content-center gap-2 rounded-control text-left text-xs font-medium transition-colors',
+              'grid h-11 w-full min-w-11 content-center gap-2 rounded-control text-left text-[12px] font-medium max-[374px]:tracking-tighter transition-colors',
               dark ? 'outline-stage-ink' : '',
               index === at ? (dark ? 'text-stage-ink' : 'text-ink') : dark ? 'text-stage-muted desktop:hover:text-stage-ink' : 'text-muted desktop:hover:text-ink',
             )}

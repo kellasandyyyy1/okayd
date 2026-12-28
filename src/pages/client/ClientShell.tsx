@@ -87,7 +87,7 @@ export function ClientShell({ title, subtitle, tab, onTab, unseen, actions, proj
       )}
 
       <div key="content" className="relative grid min-h-0 grid-cols-1 tablet:portrait:grid-rows-[minmax(0,1fr)_var(--panel-below)] tablet:landscape:grid-cols-[minmax(0,1fr)_var(--panel-side)] desktop:contents">
-        <main ref={main} inert={side.full} onScroll={(event) => (places.current[tab] = event.currentTarget.scrollTop)} data-toast-area className="px-edge min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain py-4 tablet:py-6 desktop:py-8 desktop:*:mx-auto desktop:*:max-w-[1160px]">
+        <main ref={main} inert={side.full} onScroll={(event) => (places.current[tab] = event.currentTarget.scrollTop)} data-toast-area className="px-edge min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain py-4 tablet:py-6 desktop:py-8 desktop:*:mx-auto desktop:*:max-w-[72.5rem]">
           {desktop && (
             <div className="mb-6 flex min-h-11 items-center justify-between gap-4">
               <Title title={title} subtitle={subtitle} className="min-w-0" />
@@ -131,7 +131,7 @@ export function ClientShell({ title, subtitle, tab, onTab, unseen, actions, proj
               name="client"
               label="Project"
               current={tab}
-              className="mx-auto max-w-[360px]"
+              className="mx-auto max-w-[22.5rem]"
               items={tabs.map(({ id, label, icon, filled }) => ({
                 id,
                 label,

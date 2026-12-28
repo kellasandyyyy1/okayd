@@ -23,7 +23,7 @@ export function Panel({ title, actions, footer, wide, children }: Props) {
 }
 
 export function PanelBody({ children, footer, wide }: Pick<Props, 'children' | 'footer' | 'wide'>) {
-  const column = wide ? 'mx-auto max-w-[720px]' : undefined
+  const column = wide ? 'mx-auto max-w-[45rem]' : undefined
   return (
     <>
       <div data-toast-area className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 tablet:px-6">

@@ -48,12 +48,12 @@ export function AuthStory() {
   return (
     <div onPointerMove={lean} onPointerLeave={rest} className="flex h-full flex-col justify-between gap-6 overflow-hidden rounded-3xl bg-stage p-6 text-stage-ink desktop:p-10">
       <Logo />
-      <div className="mx-auto w-full max-w-[460px] desktop:[@media(min-height:800px)]:scale-125 [@media(max-height:639px)]:hidden">
+      <div className="mx-auto w-full max-w-[28.75rem] desktop:[@media(min-height:800px)]:scale-125 [@media(max-height:639px)]:hidden">
         <motion.div style={{ rotateX, rotateY, transformPerspective: 900 }}>
           <Scene at={at} />
         </motion.div>
       </div>
-      <div className="grid w-full max-w-[520px] gap-5">
+      <div className="grid w-full max-w-[32.5rem] gap-5">
         <div className="grid gap-2">
           <p className="text-3xl font-semibold tracking-tight text-balance desktop:text-4xl">Approved, paid, unlocked.</p>
           <div className="grid">

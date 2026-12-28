@@ -12,7 +12,7 @@ const answers = [
   { ask: 'Does the money go through okayd?', answer: 'No. Your client pays you directly and sends the receipt. You check your own account before you confirm.' },
   { ask: 'What if they want more changes?', answer: 'You set how many rounds the price covers. After that, you can set a fee, and they accept or decline it.' },
   { ask: 'What if the payment isn’t there?', answer: 'Mark it as not received and leave a note. The final file stays locked, and they can send a new receipt.' },
-  { ask: 'Can they take the preview and skip paying?', answer: 'Images get a watermark when you upload them. For videos and PDFs, add your own before you upload.' },
+  { ask: 'Can they take the preview and skip paying?', answer: 'Images get a watermark when you upload them. For videos and PDFs, add your own before you upload. For a Google Drive link, also turn off downloads in Drive.' },
 ]
 
 /** Open to everyone, so people can read it before they sign up. */
@@ -27,7 +27,7 @@ export default function HowItWorks() {
   return (
     <div className="visible-area overflow-y-auto pt-[env(safe-area-inset-top)]">
       <header className="px-edge border-b bg-surface">
-        <div className="mx-auto flex h-14 max-w-[960px] items-center justify-between gap-3">
+        <div className="mx-auto flex h-14 max-w-[60rem] items-center justify-between gap-3">
           <Link to="/" aria-label="okayd home" className="flex h-11 items-center rounded-control">
             <Logo />
           </Link>
@@ -36,7 +36,7 @@ export default function HowItWorks() {
           </div>
         </div>
       </header>
-      <main className="px-edge mx-auto grid max-w-[1024px] grid-cols-1 gap-8 pt-6 pb-[max(48px,env(safe-area-inset-bottom))] tablet:gap-10 tablet:pt-10">
+      <main className="px-edge mx-auto grid max-w-[64rem] grid-cols-1 gap-8 pt-6 pb-[max(48px,env(safe-area-inset-bottom))] tablet:gap-10 tablet:pt-10">
         <div className="flex items-center gap-4">
           <Kay state="wave" />
           <div className="grid min-w-0 gap-1">

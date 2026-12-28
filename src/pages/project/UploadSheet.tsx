@@ -1,10 +1,13 @@
+import { IconBrandGoogleDrive, IconUpload } from '@tabler/icons-react'
 import { useRef, useState } from 'react'
 import { FileInput } from '../../components/FileInput'
-import { TextArea } from '../../components/Input'
+import { Input, TextArea } from '../../components/Input'
+import { DrivePlayer } from '../../components/preview/DrivePlayer'
 import { Sheet } from '../../components/Sheet'
 import { useToast } from '../../components/toast'
 import { UploadError, UploadFooter, UploadIntro } from '../../components/UploadFooter'
 import { addVersion, setFinal } from '../../lib/api'
+import { driveError, drivePreview } from '../../lib/drive'
 import { FINAL_TYPES, MAX_WORK_BYTES, PREVIEW_TYPES, typeOf } from '../../lib/files'
 import type { Project, Version } from '../../lib/types'
 import { useUpload } from '../../lib/upload'
@@ -14,13 +17,23 @@ import { watermark } from '../../lib/watermark'
 /** A new version, or the final file for one that exists. */
 export type UploadTarget = 'version' | Version
 
-type Props = { project: Project; target: UploadTarget | null; onClose: () => void; onDone: () => Promise<void>; onTell: () => void }
+type Props = { project: Project; target: UploadTarget | null; /** Dropped on the page, already checked. */ dropped?: File; onClose: () => void; onDone: () => Promise<void>; onTell: () => void }
 
-export function UploadSheet({ project, target, onClose, onDone, onTell }: Props) {
+export function UploadSheet({ project, target, dropped, onClose, onDone, onTell }: Props) {
   const toast = useToast()
   const upload = useUpload()
   const { busy } = upload
   const [preview, setPreview] = useState<File | null>(null)
+  const [source, setSource] = useState<Source>('file')
+  const [link, setLink] = useState('')
+  const [taken, setTaken] = useState<File>()
+  if (dropped !== taken) {
+    setTaken(dropped)
+    if (dropped) {
+      setPreview(dropped)
+      setSource('file')
+    }
+  }
   const [final, setFinalFile] = useState<File | null>(null)
   const note = useDraft(`upload:${project.id}`, '')
   const [missing, setMissing] = useState(false)
@@ -32,11 +45,20 @@ export function UploadSheet({ project, target, onClose, onDone, onTell }: Props)
   if (target && target !== last) setLast(target)
   const adding = last === 'version'
 
-  function close() {
-    if (busy) return
+  const linking = adding && source === 'link'
+  const linked = linking ? drivePreview(link) : undefined
+
+  function clear() {
     setPreview(null)
+    setLink('')
+    setSource('file')
     setFinalFile(null)
     setMissing(false)
+  }
+
+  function close() {
+    if (busy) return
+    clear()
     upload.reset()
     onClose()
   }
@@ -48,25 +70,23 @@ export function UploadSheet({ project, target, onClose, onDone, onTell }: Props)
   }
 
   async function submit() {
-    if (adding ? !preview : !final) {
+    if (linking ? !linked : adding ? !preview : !final) {
       setMissing(true)
-      const first = form.current?.querySelector<HTMLElement>('input[type=file]')
+      const first = form.current?.querySelector<HTMLElement>(linking ? 'input[type=url]' : 'input[type=file]')
       first?.focus({ preventScroll: true })
       first?.parentElement?.scrollIntoView({ block: 'center' })
       return
     }
     const worked = await upload.start(async (options) => {
-      if (last === 'version') await addVersion(project.id, await prepared(preview!), final, note.value, options)
+      if (last === 'version') await addVersion(project.id, linked ? { link: linked } : await prepared(preview!), final, note.value, options)
       else await setFinal(project.id, last, final!, options)
       await onDone()
     })
     if (!worked) return
     if (adding) note.settle('')
     marked.current = undefined
-    toast({ message: adding ? 'Preview uploaded. Your client can see it now.' : 'Final file uploaded. It stays locked until the project is paid.', action: adding ? { label: 'Copy message', onClick: onTell } : undefined })
-    setPreview(null)
-    setFinalFile(null)
-    setMissing(false)
+    toast({ message: adding ? `Preview ${linked ? 'added' : 'uploaded'}. Your client can see it now.` : 'Final file uploaded. It stays locked until the project is paid.', action: adding ? { label: 'Copy message', onClick: onTell } : undefined })
+    clear()
     onClose()
   }
 
@@ -76,29 +96,62 @@ export function UploadSheet({ project, target, onClose, onDone, onTell }: Props)
       footer={
         <div className="grid gap-3">
           <UploadError>{upload.error}</UploadError>
-          <UploadFooter upload={upload} label={adding ? 'Upload version' : 'Upload final file'} onSubmit={submit} />
+          <UploadFooter upload={upload} label={linking ? 'Add version' : adding ? 'Upload version' : 'Upload final file'} onSubmit={submit} />
         </div>
       }
     >
       <div ref={form} className="grid grid-cols-1 gap-6">
         <UploadIntro upload={upload}>{adding ? 'Your client sees the preview right away. The clean final stays locked until they pay.' : 'It stays locked until the project is paid.'}</UploadIntro>
         {adding && (
-          <FileInput
-            label="Preview"
-            hint={
-              image
-                ? 'We’ll add a watermark and make it smaller before it uploads.'
-                : preview
-                  ? 'This uploads as it is. Make sure your watermark is already on it.'
-                  : 'We add a watermark to images. Put your own on videos and PDFs first. Up to 50 MB.'
-            }
-            error={missing && !preview ? 'Choose a preview to upload.' : undefined}
-            types={PREVIEW_TYPES}
-            maxBytes={MAX_WORK_BYTES}
-            file={preview}
-            onChange={setPreview}
-            disabled={busy}
-          />
+          <div className="grid grid-cols-1 gap-4">
+            <SourcePicker source={source} disabled={busy} onChange={(next) => (setSource(next), setMissing(false))} />
+            {linking ? (
+              <>
+                <Input
+                  kind="url"
+                  label="Google Drive link"
+                  placeholder="drive.google.com/file/d/…"
+                  autoComplete="off"
+                  enterKeyHint="done"
+                  value={link}
+                  onChange={(event) => setLink(event.target.value)}
+                  error={missing || link.trim() ? driveError(link) : undefined}
+                  hint={linked ? undefined : 'A video, image or PDF. In Drive, tap Share, then Copy link.'}
+                  disabled={busy}
+                />
+                {linked && (
+                  <div className="aspect-video overflow-hidden rounded-[1.125rem]">
+                    <DrivePlayer key={linked} url={linked} label="How the preview looks to your client" asStranger />
+                  </div>
+                )}
+                <div className="grid gap-1 rounded-[1.125rem] bg-fill p-4">
+                  <p className="font-medium">Before you add it, in Drive</p>
+                  <ul className="grid list-disc gap-1 pl-5 text-pretty text-muted">
+                    <li>Set access to “Anyone with the link”, as Viewer. Otherwise your client can’t watch it.</li>
+                    <li>Turn off downloads in the sharing settings, and put your watermark on it. We can’t do either from here.</li>
+                    <li>Keep the file there until the project is done.</li>
+                  </ul>
+                </div>
+              </>
+            ) : (
+              <FileInput
+                label="Preview"
+                hint={
+                  image
+                    ? 'We’ll add a watermark and make it smaller before it uploads.'
+                    : preview
+                      ? 'This uploads as it is. Make sure your watermark is already on it.'
+                      : 'We add a watermark to images. Put your own on videos and PDFs first. Up to 50 MB.'
+                }
+                error={missing && !preview ? 'Choose a preview to upload.' : undefined}
+                types={PREVIEW_TYPES}
+                maxBytes={MAX_WORK_BYTES}
+                file={preview}
+                onChange={setPreview}
+                disabled={busy}
+              />
+            )}
+          </div>
         )}
         <FileInput
           label={adding ? 'Clean final (optional)' : 'Clean final'}
@@ -113,5 +166,29 @@ export function UploadSheet({ project, target, onClose, onDone, onTell }: Props)
         {adding && <TextArea rows={2} label="Note for your client (optional)" maxLength={1000} placeholder="What changed in this version" value={note.value} onChange={(event) => note.setValue(event.target.value)} disabled={busy} />}
       </div>
     </Sheet>
+  )
+}
+
+type Source = 'file' | 'link'
+const sources = [
+  { id: 'file', label: 'Upload a file', icon: IconUpload },
+  { id: 'link', label: 'Google Drive', icon: IconBrandGoogleDrive },
+] as const
+
+function SourcePicker({ source, disabled, onChange }: { source: Source; disabled: boolean; onChange: (source: Source) => void }) {
+  return (
+    <fieldset disabled={disabled} className="grid grid-cols-2 rounded-full bg-fill p-1">
+      <legend className="sr-only">Where the preview is</legend>
+      {sources.map(({ id, label, icon: Glyph }) => (
+        <label
+          key={id}
+          className="relative flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap text-muted transition-[color,background-color,box-shadow] duration-200 has-checked:bg-tab has-checked:text-ink has-checked:shadow-tab has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink desktop:hover:text-ink"
+        >
+          <input type="radio" name="preview-source" checked={source === id} onChange={() => onChange(id)} className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0" />
+          <Glyph size={18} stroke={1.75} aria-hidden="true" className="max-[359px]:hidden" />
+          {label}
+        </label>
+      ))}
+    </fieldset>
   )
 }

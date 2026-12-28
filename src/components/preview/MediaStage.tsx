@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 're
 import { cx } from '../../lib/cx'
 import type { Comment } from '../../lib/types'
 import { Skeleton } from '../Skeleton'
+import { DrivePlayer } from './DrivePlayer'
+import { VideoPlayer } from './VideoPlayer'
 
 export type Spot = { x: number; y: number }
 /** nonce changes on every pick, so choosing the same comment again seeks again. */
@@ -60,11 +62,13 @@ export function MediaStage({ number, type, loadUrl, active, comments, picked, on
   const label = `Preview of version ${number}`
   if (failed) return <p className="grid size-full place-items-center px-6 text-center text-muted">This preview didn’t load. Reload the page to try again.</p>
   if (!url) return <Skeleton className="size-full" />
+  // Only while it's shown, since there's no way to pause it from here.
+  if (type === 'link/drive') return active ? <DrivePlayer url={url} label={label} /> : <Skeleton className="size-full" />
   if (type.startsWith('image/')) {
     return <ImageStage url={url} label={label} comments={comments} picked={active ? picked : undefined} onPick={onPick} draft={active ? draft : undefined} onPlace={onPlace} onError={() => setFailed(true)} />
   }
   if (type.startsWith('video/')) {
-    return <video ref={player} src={url} aria-label={label} controls playsInline preload="metadata" onError={() => setFailed(true)} className="size-full object-contain" />
+    return <VideoPlayer player={player} url={url} label={label} comments={comments} picked={active ? picked?.id : undefined} onError={() => setFailed(true)} />
   }
   return (
     <div className="grid size-full place-content-center justify-items-center gap-3">

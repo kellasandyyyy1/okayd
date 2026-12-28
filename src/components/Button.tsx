@@ -2,11 +2,12 @@ import { IconLoader2, type Icon } from '@tabler/icons-react'
 import type { ComponentProps } from 'react'
 import { cx } from '../lib/cx'
 
-type Variant = 'primary' | 'secondary' | 'ghost'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
   primary: 'shadow-primary bg-ink text-on-ink desktop:hover:bg-ink-hover active:bg-ink-hover',
   secondary: 'shadow-button bg-surface text-ink desktop:hover:bg-canvas active:bg-fill',
+  danger: 'shadow-primary bg-issue text-on-ink desktop:hover:bg-issue/90 active:bg-issue/90',
   ghost: 'text-ink desktop:hover:bg-fill active:bg-fill',
 }
 

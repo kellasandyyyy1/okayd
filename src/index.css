@@ -92,7 +92,7 @@
   --default-transition-timing-function: var(--ease-out);
 }
 
-/* Colors are limited to these tokens. paid / waiting / issue are for status only. */
+/* Colors are limited to these tokens. paid / waiting / issue are for status only, and issue also for signing out. */
 @theme inline {
   --color-*: initial;
   --color-transparent: transparent;
@@ -121,12 +121,28 @@
   --color-issue: var(--issue);
   --color-issue-fill: var(--issue-fill);
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 16px;
-  --radius-control: 10px;
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
   --shadow-float: var(--shadow);
   --shadow-tab: var(--tab-shadow);
   --shadow-button: var(--button-shadow);
   --shadow-primary: var(--primary-shadow);
+}
+
+/* Phones and tablets are a little larger all over, like native apps: every size in rem
+   follows. Layout breakpoints don't, and desktop stays at 1. */
+:root {
+  --grow: 1.125;
+  font-size: calc(100% * var(--grow));
+  @media (width < 22.5rem) {
+    --grow: 1.0625;
+  }
+  @media (width >= 75rem) {
+    --grow: 1;
+  }
+}
+.tabler-icon {
+  zoom: var(--grow);
 }
 
 @layer base {
@@ -176,7 +192,7 @@
 /* A soft filled box to type in. It lifts to white with a crisp ring while in use. */
 @utility field {
   border: 1px solid var(--field-line);
-  border-radius: 14px;
+  border-radius: 0.875rem;
   background-color: var(--field);
   color: var(--ink);
   caret-color: var(--ink);
@@ -244,7 +260,7 @@
 @utility steady-notes {
   & [data-note]:empty {
     display: block;
-    min-height: 18px;
+    min-height: 1.125rem;
   }
 }
 

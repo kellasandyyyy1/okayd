@@ -13,6 +13,7 @@ import { LoadError } from '../../components/LoadError'
 import { Logo } from '../../components/Logo'
 import { CommentList } from '../../components/preview/CommentList'
 import { Composer, type Anchor } from '../../components/preview/Composer'
+import { DriveLink } from '../../components/preview/DrivePlayer'
 import { MediaStage, type Picked } from '../../components/preview/MediaStage'
 import { VersionButton, VersionCarousel } from '../../components/preview/VersionCarousel'
 import { Sheet } from '../../components/Sheet'
@@ -46,7 +47,7 @@ export default function ClientPage() {
   if (data === undefined && !error) return <ClientSkeleton />
   return (
     <div className="visible-area px-edge overflow-y-auto">
-      <div className="mx-auto grid max-w-[640px] gap-6 pt-[env(safe-area-inset-top)] pb-8">
+      <div className="mx-auto grid max-w-[40rem] gap-6 pt-[env(safe-area-inset-top)] pb-8">
         <div className="flex h-14 items-center">
           <Logo />
         </div>
@@ -101,6 +102,7 @@ function ClientProjectPage({ token, project, reload }: { token: string; project:
   const canApprove = reviewing && change?.state !== 'accepted'
   const saidSomething = comments.some((comment) => comment.version_id === latest?.id && comment.author === 'client' && !comment.resolved_at)
   const isImage = shown?.preview_type.startsWith('image/')
+  const isLink = shown?.preview_type === 'link/drive'
   const isVideo = shown?.preview_type.startsWith('video/')
 
   useEffect(() => {
@@ -258,7 +260,7 @@ function ClientProjectPage({ token, project, reload }: { token: string; project:
     <Composer
       draftKey={`comment:${project.live}`}
       label={status === 'brief_sent' ? 'Comment on the brief' : `Comment on version ${shown?.number}`}
-      placeholder={status === 'brief_sent' ? 'Ask a question or suggest a change' : 'What should change?'}
+      placeholder={status === 'brief_sent' ? 'Ask a question or suggest a change' : isLink ? 'What should change? Add the time, like 0:14' : 'What should change?'}
       sendLabel="Send comment"
       hint={isImage && reviewing && !phone && !side.full ? `${desktop ? 'Click' : 'Tap'} the image to mark a spot` : undefined}
       anchor={anchor}
@@ -356,6 +358,7 @@ function ClientProjectPage({ token, project, reload }: { token: string; project:
                     />
                   )}
                 </VersionCarousel>
+                {isLink && shown.preview_url && <DriveLink url={shown.preview_url} />}
                 {phone && <PickedComment comment={comments.find((comment) => comment.id === picked?.id && comment.version_id === shown.id)} nameOf={(author) => (author === 'client' ? 'You' : editor)} />}
                 {phone && reviewing && (
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -463,7 +466,7 @@ function PickedComment({ comment, nameOf }: { comment?: Comment; nameOf: (author
       initial={{ opacity: 0, y: -8, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 380, damping: 26, opacity: { duration: 0.2 } }}
-      className="rounded-[18px] border bg-surface px-3.5 py-2.5 leading-relaxed break-words whitespace-pre-line shadow-[var(--card-shadow)]"
+      className="rounded-[1.125rem] border bg-surface px-3.5 py-2.5 leading-relaxed break-words whitespace-pre-line shadow-[var(--card-shadow)]"
     >
       <span className="block text-xs font-medium text-muted">{nameOf(comment.author)}</span>
       {comment.body}
