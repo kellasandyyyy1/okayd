@@ -17,6 +17,7 @@ import clientLight from './shots/client-light.webp'
 import editorDark from './shots/editor-dark.webp'
 import editorLight from './shots/editor-light.webp'
 import { PayLogo } from './PayLogo'
+import { Problem } from './Problem'
 import './site.css'
 import { UnlockDemo } from './UnlockDemo'
 
@@ -44,6 +45,7 @@ export default function Landing() {
   const phone = useLayout() === 'phone'
   const [known] = useState(wasSignedIn)
   const start = known ? { href: APP, label: 'Open okayd' } : { href: SIGN_UP, label: 'Start your first project' }
+  const page = useRef<HTMLDivElement>(null)
   const first = useRef<HTMLDivElement>(null)
   const last = useRef<HTMLElement>(null)
   const firstSeen = useInView(first, { initial: true })
@@ -57,7 +59,7 @@ export default function Landing() {
   }, [])
 
   return (
-    <div className="visible-area overflow-x-clip overflow-y-auto scroll-smooth motion-reduce:scroll-auto">
+    <div ref={page} className="visible-area overflow-x-clip overflow-y-auto scroll-smooth motion-reduce:scroll-auto">
       {/* On a computer the panels reach the screen's edges, and only what's in them stays within 1440px. */}
       <div className="p-2 pt-[max(0.5rem,env(safe-area-inset-top))] tablet:p-3 desktop:p-0">
         <div className="relative overflow-hidden rounded-[1.75rem] bg-surface tablet:rounded-[2.25rem] desktop:rounded-t-none">
@@ -95,9 +97,7 @@ export default function Landing() {
       </div>
 
       <div className="px-edge mx-auto grid max-w-[76rem] grid-cols-1 gap-24 py-20 tablet:gap-32 tablet:py-28 desktop:gap-40 desktop:py-36">
-        <p className="max-w-[56rem] text-[clamp(1.5rem,3.6vw,2.75rem)] leading-[1.22] font-medium tracking-[-0.025em] text-pretty text-muted">
-          Feedback comes from five different chats. Nobody remembers which version was approved. The final file goes out before the money comes in. <span className="text-ink">okayd keeps all of it on one page, in the right order.</span>
-        </p>
+        <Problem page={page} />
 
         <Section id="how" title="From the brief to getting paid" text="Follow one sample project. Each step opens only when the one before it is done.">
           <Guide />
