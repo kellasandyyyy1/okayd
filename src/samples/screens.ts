@@ -118,6 +118,7 @@ export const groups: { title: string; screens: Screen[] }[] = [
       { id: 'sheet-comments', title: 'Comments', path: editor('review'), only: 'phone', steps: [{ click: 'Open comments' }] },
       { id: 'sheet-fee', title: 'Set an add-on fee', path: editor('needsFee'), steps: [{ click: 'Set add-on fee' }] },
       { id: 'sheet-confirm', title: 'Confirm payment', path: editor('paymentSent'), steps: [{ click: 'Confirm payment' }] },
+      { id: 'sheet-receipt', title: 'View the receipt', path: editor('paid'), steps: [{ click: 'View receipt' }] },
       { id: 'sheet-not-received', title: 'Payment not received', path: editor('paymentSent'), steps: [{ click: 'Not received' }] },
       { id: 'sheet-revoke', title: 'Revoke link', path: editor('briefSent'), steps: [{ click: 'Revoke link' }] },
       { id: 'sheet-delete', title: 'Delete project', path: editor('draft'), steps: [{ click: 'Delete project' }] },

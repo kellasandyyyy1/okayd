@@ -1,4 +1,4 @@
-import { IconReceipt } from '@tabler/icons-react'
+import { IconDownload, IconReceipt } from '@tabler/icons-react'
 import { useState } from 'react'
 import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
@@ -13,6 +13,7 @@ import { formatPeso } from '../../lib/money'
 import type { Payment, PaymentMatch } from '../../lib/types'
 import { useDraft } from '../../lib/useDraft'
 import { useTask } from '../../lib/useTask'
+import { ReceiptView } from './ReceiptView'
 
 const methods = { gcash: 'GCash', maya: 'Maya', bank: 'Bank transfer' }
 const states = {
@@ -28,6 +29,7 @@ export function PaymentReview({ payment, matches, finalReady, onChanged, onTell 
   const receipt = useTask()
   const { busy, run } = useTask()
   const [asking, setAsking] = useState(false)
+  const [viewing, setViewing] = useState(false)
   const { value: note, setValue: setNote, settle } = useDraft(`not-received:${payment.id}`, '')
   const [missing, setMissing] = useState(false)
   const state = states[payment.state]
@@ -46,6 +48,16 @@ export function PaymentReview({ payment, matches, finalReady, onChanged, onTell 
     setMissing(false)
     toast({ message: 'Your client can see your note and pay again.', action: { label: 'Copy message', onClick: onTell } })
   }
+
+  const download = (
+    <Button
+      icon={IconDownload}
+      loading={receipt.busy}
+      onClick={() => receipt.run(async () => location.assign(await fileUrl('receipts', payment.receipt_path, `receipt.${payment.receipt_path.split('.').pop()}`)))}
+    >
+      Download receipt
+    </Button>
+  )
 
   return (
     <section className="grid gap-5 overflow-hidden card p-4 tablet:p-6">
@@ -103,16 +115,29 @@ export function PaymentReview({ payment, matches, finalReady, onChanged, onTell 
       )}
       {payment.reject_reason && <p className="break-words">Your note: {payment.reject_reason}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button
-          icon={IconReceipt}
-          loading={receipt.busy}
-          onClick={() => receipt.run(async () => location.assign(await fileUrl('receipts', payment.receipt_path, `receipt.${payment.receipt_path.split('.').pop()}`)))}
-        >
-          Download receipt
+        <Button icon={IconReceipt} onClick={() => setViewing(true)}>
+          View receipt
         </Button>
+        {download}
         {/* "Confirm payment" is the page's main action. */}
         {waiting && <Button onClick={() => setAsking(true)}>Not received</Button>}
       </div>
+      <Sheet open={viewing} onClose={() => setViewing(false)} title="Receipt" footer={download}>
+        <div className="grid grid-cols-1 gap-4">
+          {/* What to compare it with. */}
+          <dl className="grid gap-2 [&_dd]:min-w-0 [&_dd]:text-right [&_dd]:font-medium [&_dd]:break-words [&_dd]:tabular-nums [&_dt]:shrink-0 [&_dt]:text-muted [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
+            <div>
+              <dt>Amount</dt>
+              <dd>{formatPeso(payment.amount)}</dd>
+            </div>
+            <div>
+              <dt>Reference number</dt>
+              <dd>{payment.reference}</dd>
+            </div>
+          </dl>
+          <ReceiptView path={payment.receipt_path} />
+        </div>
+      </Sheet>
       <Sheet
         open={asking}
         onClose={() => !busy && setAsking(false)}

@@ -25,13 +25,18 @@ export const profile: Profile = {
 /** Where a sample file would be. The path is what the data below calls it. */
 export function sampleFile(path: string) {
   if (path === 'clip') return clip
-  return `data:image/svg+xml,${encodeURIComponent(path === 'qr' ? qr() : poster(path))}`
+  return `data:image/svg+xml,${encodeURIComponent(path === 'qr' ? qr() : path === 'receipt.png' ? receipt() : poster(path))}`
 }
 
 function poster(name: string) {
   const second = name.endsWith('2')
   const [back, front] = second ? ['#0f3d3e', '#f2c14e'] : ['#d9d4c7', '#1f2a37']
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="${back}"/><circle cx="1180" cy="${second ? 420 : 560}" r="${second ? 330 : 240}" fill="${front}"/><g fill="${front}" font-family="sans-serif" font-weight="700"><text x="120" y="440" font-size="${second ? 170 : 120}">Harbor</text><text x="120" y="${second ? 610 : 570}" font-size="${second ? 170 : 120}">Coffee</text><text x="124" y="860" font-size="44" font-weight="400">Sample artwork, version ${second ? 2 : 1}</text></g></svg>`
+}
+
+function receipt() {
+  const line = (y: number, name: string, value: string) => `<text x="60" y="${y}" fill="#667">${name}</text><text x="660" y="${y}" text-anchor="end">${value}</text>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1200" viewBox="0 0 720 1200"><path fill="#fff" d="M0 0h720v1200H0z"/><g font-family="sans-serif" font-size="30" fill="#1f2a37"><text x="360" y="200" text-anchor="middle" font-size="48" font-weight="700">Sample receipt</text><text x="360" y="260" text-anchor="middle" fill="#667">Not a real payment</text><path d="M60 330h600M60 800h600" stroke="#dde"/>${line(430, 'Sent to', 'Sample Studio')}${line(530, 'Reference', '0000 123 456')}${line(630, 'Paid with', 'GCash')}${line(730, 'Status', 'Sent')}</g></svg>`
 }
 
 /** Looks like a QR code, but holds nothing to scan. */
