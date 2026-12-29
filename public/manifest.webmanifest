@@ -3,7 +3,7 @@
   "name": "okayd",
   "short_name": "okayd",
   "description": "Approved, paid, unlocked.",
-  "start_url": "/",
+  "start_url": "/webapp",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",

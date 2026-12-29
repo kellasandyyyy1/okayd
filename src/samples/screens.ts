@@ -10,6 +10,8 @@ export type Screen = {
   path: string
   /** Leave out for editor pages. */
   signedOut?: boolean
+  /** Outside the app, for anyone. */
+  open?: boolean
   answers?: 'empty' | 'slow' | 'error'
   steps?: Step[]
   /** It only exists at this size. */
@@ -24,6 +26,10 @@ const resetNew: Step[] = [...resetCode, { fill: ['Code from the email', '1234567
 const newPassword: Step[] = [{ click: 'Change password' }, { click: 'Email me a code' }]
 
 export const groups: { title: string; screens: Screen[] }[] = [
+  {
+    title: 'Landing page',
+    screens: [{ id: 'landing', title: 'Landing page', path: '/', signedOut: true, open: true }],
+  },
   {
     title: 'Signing in',
     screens: [
@@ -53,8 +59,8 @@ export const groups: { title: string; screens: Screen[] }[] = [
   {
     title: 'Privacy and terms',
     screens: [
-      { id: 'privacy', title: 'Privacy Policy', path: '/privacy', signedOut: true },
-      { id: 'terms', title: 'Terms of Service', path: '/terms', signedOut: true },
+      { id: 'privacy', title: 'Privacy Policy', path: '/privacy', signedOut: true, open: true },
+      { id: 'terms', title: 'Terms of Service', path: '/terms', signedOut: true, open: true },
     ],
   },
   {
@@ -168,5 +174,10 @@ export const groups: { title: string; screens: Screen[] }[] = [
     ],
   },
 ]
+
+// Everything but the public pages is in the app.
+for (const screen of groups.flatMap((group) => group.screens)) {
+  if (!screen.open && !/^\/(c#|kitexample)/.test(screen.path)) screen.path = `/webapp${screen.path}`
+}
 
 export const screens = groups.flatMap((group) => group.screens)

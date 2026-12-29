@@ -4,8 +4,8 @@
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
 
-/** Open editor pages. A client link in the same browser (/c) isn't one. */
-const windows = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((page) => new URL(page.url).pathname !== '/c')
+/** Open editor pages. The landing page or a client link in the same browser isn't one. */
+const windows = async () => (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter((page) => /^\/webapp(\/|$)/.test(new URL(page.url).pathname))
 
 self.addEventListener('push', (event) => {
   const show = async () => {
@@ -37,7 +37,7 @@ self.addEventListener('notificationclick', (event) => {
     for (const page of pages) {
       if (await goTo(page, path)) return page.focus()
     }
-    return self.clients.openWindow(path)
+    return self.clients.openWindow(`/webapp${path}`)
   }
   event.waitUntil(open())
 })

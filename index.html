@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>okayd</title>
-    <meta name="description" content="Approved, paid, unlocked." />
+    <meta name="description" content="Send clients one private link to review your work, approve it and pay you. The final file stays locked until you confirm the payment." />
     <meta name="theme-color" content="#f5f5f5" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
@@ -21,6 +21,8 @@
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         if (dark) document.querySelector('meta[name=theme-color]').content = '#0a0a0a'
+        // Installed on a phone, okayd opens the app. Some were installed when it was at the front.
+        if (location.pathname === '/' && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) location.replace('/webapp')
         // Clients use a private link, so there's no app for them to install.
         if (location.pathname === '/c') document.querySelector('link[rel=manifest]').remove()
       })()

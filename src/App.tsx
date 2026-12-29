@@ -30,20 +30,19 @@ const Payments = lazy(pages.Payments)
 const Notifications = lazy(pages.Notifications)
 const Settings = lazy(pages.Settings)
 const HowItWorks = lazy(() => import('./pages/HowItWorks'))
-const Legal = lazy(() => import('./pages/Legal'))
-const ClientPage = lazy(() => import('./pages/client/ClientPage'))
 // Temporary: delete this route and pages/Kit.tsx once real screens cover the components.
 const Kit = lazy(() => import('./pages/Kit'))
 // Every screen on sample data, to look through while developing. Left out of the published app.
 const KitExample = import.meta.env.DEV ? lazy(() => import('./pages/KitExample')) : null
 const KitEmail = import.meta.env.DEV ? lazy(() => import('./pages/KitEmail')) : null
 
-export default function App() {
+/** The web app, under /webapp. Its own links leave that part out. The public pages are in Site.tsx. */
+export default function App({ base }: { base: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <ToastProvider>
         <SessionProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={base}>
             <Suspense fallback={<Splash />}>
               <Routes>
                 <Route element={<SignedOut />}>
@@ -62,12 +61,8 @@ export default function App() {
                   <Route path="/settings/:section?" element={<Settings />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
-                {/* Open to everyone, clients included. */}
+                {/* Open to everyone. */}
                 <Route path="/how-it-works" element={<HowItWorks />} />
-                <Route path="/privacy" element={<Legal page="privacy" />} />
-                <Route path="/terms" element={<Legal page="terms" />} />
-                {/* The private link: /c#token. No account. */}
-                <Route path="/c" element={<ClientPage />} />
                 <Route path="/kit" element={<CommandMenuProvider><Kit /></CommandMenuProvider>} />
                 {KitExample && <Route path="/kitexample" element={<KitExample />} />}
                 {KitEmail && <Route path="/kitexample/email/:kind" element={<KitEmail />} />}

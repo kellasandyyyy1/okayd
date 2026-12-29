@@ -1,0 +1,37 @@
+/* Window light falling across the panel from the top left. */
+.window-light {
+  --shade: rgb(0 0 0 / 0.1);
+  position: absolute;
+  inset: -10% -10% 0;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 4%, var(--shade) 13%, transparent 21%,
+    transparent 25%, var(--shade) 34%, transparent 41%,
+    transparent 58%, var(--shade) 80%, transparent 100%
+  );
+  filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000, transparent 72%);
+}
+:root[data-theme="dark"] .window-light,
+.bg-stage > .window-light {
+  --shade: rgb(255 255 255 / 0.075);
+}
+
+/* The questions open softly where the browser can. */
+.question::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition: height 300ms var(--ease-out), opacity 300ms var(--ease-out), content-visibility 300ms allow-discrete;
+}
+.question {
+  interpolate-size: allow-keywords;
+}
+.question[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+.question summary::-webkit-details-marker {
+  display: none;
+}

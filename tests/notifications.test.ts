@@ -209,7 +209,7 @@ function serviceWorker(pages: Page[], tag = 'x') {
     tap: () => fire('notificationclick', { notification: { close: () => did.push('close'), data: { path: PROJECT } } }),
   }
 }
-const app = 'https://okayd.test/payments'
+const app = 'https://okayd.test/webapp/payments'
 
 test('a push always shows, and is only quiet while the app is being looked at', async () => {
   const silent = async (pages: Page[]) => {
@@ -222,6 +222,7 @@ test('a push always shows, and is only quiet while the app is being looked at', 
   assert.equal(await silent([{ url: app, focused: false }]), false)
   assert.equal(await silent([{ url: app, focused: true }]), true)
   assert.equal(await silent([{ url: 'https://okayd.test/c#token', focused: true }]), false) // a client link, not the app
+  assert.equal(await silent([{ url: 'https://okayd.test/', focused: true }]), false) // the landing page
 })
 
 test('comments in a row make one sound, then are heard again after a minute', async (t) => {
@@ -240,10 +241,10 @@ test('a tap opens the exact project, app open or closed', async () => {
     await worker.tap()
     return worker.did
   }
-  assert.deepEqual(await after([]), ['close', `new window ${PROJECT}`])
+  assert.deepEqual(await after([]), ['close', `new window /webapp${PROJECT}`])
   assert.deepEqual(await after([{ url: app, focused: false, takes: true }]), ['close', `show ${PROJECT}`, `focus ${app}`])
-  assert.deepEqual(await after([{ url: app, focused: true, takes: false }]), ['close', `new window ${PROJECT}`]) // busy with a sheet
-  assert.deepEqual(await after([{ url: 'https://okayd.test/signin', focused: true }]), ['close', `new window ${PROJECT}`])
+  assert.deepEqual(await after([{ url: app, focused: true, takes: false }]), ['close', `new window /webapp${PROJECT}`]) // busy with a sheet
+  assert.deepEqual(await after([{ url: 'https://okayd.test/webapp/signin', focused: true }]), ['close', `new window /webapp${PROJECT}`])
 })
 
 test('"Copy message" says the right thing at every step, without amounts', () => {
