@@ -48,7 +48,7 @@ export const privacy: Document = {
           'Your comments, change requests, approvals and answers about fees, with the time.',
           'Your payment method, reference number and the receipt you upload.',
         ],
-        'Anyone who has your private link can open the project, so share it with care. Your editor can replace or turn off the link.',
+        'Anyone who has your private link can open the project, and see your receipt once the payment is confirmed, so share it with care. Your editor can replace or turn off the link.',
         'Receipts can show more than they need to. Cover your balance and other details before you upload one.',
       ],
     },

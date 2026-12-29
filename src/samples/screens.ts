@@ -148,6 +148,7 @@ export const groups: { title: string; screens: Screen[] }[] = [
       { id: 'client-refused', title: 'Payment not received', path: client('refused') },
       { id: 'client-checking', title: 'Payment being checked', path: client('paymentSent') },
       { id: 'client-paid', title: 'Paid and unlocked', path: client('paid') },
+      { id: 'ask-paid-receipt', title: 'View the receipt', path: client('paid'), steps: [{ click: 'View receipt' }] },
       { id: 'client-comments', title: 'Comments tab', path: client('review'), only: 'phone', steps: [{ click: 'Comments' }] },
       { id: 'client-brief-tab', title: 'Brief tab', path: client('review'), only: 'phone', steps: [{ click: 'Brief' }] },
       { id: 'client-loading', title: 'Loading', path: client('review'), answers: 'slow' },

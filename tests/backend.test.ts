@@ -92,6 +92,20 @@ const admin = {
       return { data: null, error: { code: error.code, message: error.message } }
     }
   },
+  // Just the one read the handler makes.
+  from: (table: string) => {
+    const where: [string, unknown][] = []
+    const query = {
+      select: () => query,
+      eq: (column: string, value: unknown) => (where.push([column, value]), query),
+      limit: () => query,
+      maybeSingle: async () => {
+        const rows = await secretKey(`select * from ${table} where ${where.map(([column], i) => `${column} = $${i + 1}`).join(' and ')} limit 1`, where.map(([, value]) => value))
+        return { data: rows[0] ?? null, error: null }
+      },
+    }
+    return query
+  },
   storage: {
     from: (bucket: string) => ({
       createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: `signed:${path}` })), error: null }),
@@ -167,6 +181,26 @@ test('the whole flow, from draft to download', async () => {
   const { code, body } = await client(token, 'download')
   assert.equal(code, 200)
   assert.match(body.url, /^signed:finals\/.*\?60$/)
+})
+
+test('a client sees their receipt only once the payment is confirmed', async () => {
+  const { id, token } = await upTo('payment_sent')
+  const refused = { code: 404, body: { error: 'not_found' } }
+  assert.deepEqual(await client(token, 'receipt'), refused)
+  // Sent twice: the first was marked as not received, the second confirmed.
+  await editor(`update payments set state = 'rejected', reject_reason = 'Not there' where project_id = $1`, [id])
+  assert.deepEqual(await client(token, 'receipt'), refused)
+  assert.equal((await pay(token, PNG, 'image/png', { reference: 'NEW98765', send_anyway: 'true' })).code, 200)
+  await editor(`update payments set state = 'confirmed' where project_id = $1 and state = 'submitted'`, [id])
+  const [{ receipt_path }] = await editor(`select receipt_path from payments where project_id = $1 and state = 'confirmed'`, [id])
+  assert.deepEqual(await client(token, 'receipt'), { code: 200, body: { url: `signed:receipts/${receipt_path}?600`, pdf: false } })
+  // Someone else's link opens nothing of this project.
+  const other = await upTo('approved')
+  assert.equal((await pay(other.token, PNG, 'image/png', { send_anyway: 'true' })).code, 200)
+  assert.deepEqual(await client(other.token, 'receipt'), refused)
+  assert.deepEqual(await client('a'.repeat(64), 'receipt'), refused)
+  await editor('select revoke_client_link($1)', [id])
+  assert.deepEqual(await client(token, 'receipt'), refused)
 })
 
 test('only the owner can set paid', async () => {

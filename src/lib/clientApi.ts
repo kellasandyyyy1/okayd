@@ -43,6 +43,8 @@ export const approveBrief = (token: string) => call({ token, action: 'approve_br
 export const approveVersion = (token: string, version_id: string) => call({ token, action: 'approve_version', version_id })
 export const requestChanges = (token: string, version_id: string, note: string | null) => call({ token, action: 'request_changes', version_id, note })
 export const answerFee = (token: string, accept: boolean, fee: number) => call({ token, action: 'answer_fee', accept, fee })
+/** The receipt behind the confirmed payment. */
+export const getReceipt = (token: string) => call<{ url: string; pdf: boolean }>({ token, action: 'receipt' })
 export const getDownload = (token: string) => call<{ url: string }>({ token, action: 'download' })
 
 export async function submitPayment(token: string, method: PaymentMethod, reference: string, receipt: File, sendAnyway: boolean, options: UploadOptions) {

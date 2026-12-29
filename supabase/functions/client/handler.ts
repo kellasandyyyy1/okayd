@@ -3,6 +3,7 @@ import { pushLatest, type Push } from './push.ts'
 
 const PREVIEW_URL_SECONDS = 60 * 60 // long enough to watch and comment
 const FINAL_URL_SECONDS = 60
+const RECEIPT_URL_SECONDS = 10 * 60
 const MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 const MAX_JSON_BYTES = 16 * 1024
 
@@ -15,6 +16,7 @@ const ACTIONS = [
   'approve_version',
   'submit_payment',
   'download',
+  'receipt',
 ]
 // What an editor gets a push notification for.
 const PUSHED = ['comment', 'approve_brief', 'request_changes', 'answer_fee', 'approve_version', 'submit_payment']
@@ -56,7 +58,7 @@ export async function handle(req: Request, admin: SupabaseClient, push: Push): P
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
     const access = await rpc(admin, 'client_authorize', {
       p_token_hash: await sha256(token),
-      p_action: action,
+      p_action: action === 'receipt' ? 'view' : action, // reading, so it counts as a view
       p_ip_hash: await sha256(ip),
     })
     if (access.error === 'rate_limited') throw new ClientError(429, 'rate_limited')
@@ -113,6 +115,8 @@ async function run(admin: SupabaseClient, project: string, action: string, body:
       return { ok: true }
     case 'submit_payment':
       return submitPayment(admin, project, body)
+    case 'receipt':
+      return viewReceipt(admin, project)
     default:
       return download(admin, project)
   }
@@ -189,6 +193,16 @@ async function download(admin: SupabaseClient, project: string) {
     .createSignedUrl(file.path, FINAL_URL_SECONDS, { download: file.name })
   if (error) throw error
   return { url: data.signedUrl, expires_in: FINAL_URL_SECONDS }
+}
+
+/** Only the receipt behind a confirmed payment, for the client who sent it. */
+async function viewReceipt(admin: SupabaseClient, project: string) {
+  const { data: payment, error } = await admin.from('payments').select('receipt_path').eq('project_id', project).eq('state', 'confirmed').limit(1).maybeSingle()
+  if (error) throw error
+  if (!payment) throw new ClientError(404, 'not_found')
+  const { data, error: failure } = await admin.storage.from('receipts').createSignedUrl(payment.receipt_path, RECEIPT_URL_SECONDS)
+  if (failure) throw failure
+  return { url: data.signedUrl, pdf: payment.receipt_path.endsWith('.pdf') }
 }
 
 /** Goes by the file's first bytes. Its name and declared type can say anything. */

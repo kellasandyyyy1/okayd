@@ -1,13 +1,16 @@
-import { IconAlertTriangle } from '@tabler/icons-react'
+import { IconAlertTriangle, IconReceipt } from '@tabler/icons-react'
 import { useState } from 'react'
+import { Button } from '../../components/Button'
 import { CopyButton } from '../../components/CopyButton'
 import { FileInput } from '../../components/FileInput'
 import { Input } from '../../components/Input'
+import { ReceiptViewer } from '../../components/ReceiptViewer'
 import { Sheet } from '../../components/Sheet'
-import { submitPayment } from '../../lib/clientApi'
+import { getReceipt, submitPayment } from '../../lib/clientApi'
 import { cx } from '../../lib/cx'
 import { MAX_RECEIPT_BYTES, RECEIPT_TYPES } from '../../lib/files'
 import { UploadError, UploadFooter, UploadIntro } from '../../components/UploadFooter'
+import { formatDate } from '../../lib/dates'
 import { formatPeso } from '../../lib/money'
 import type { ClientProject, PaymentMethod } from '../../lib/types'
 import { useUpload } from '../../lib/upload'
@@ -84,6 +87,39 @@ const methods: { id: PaymentMethod; label: string }[] = [
   { id: 'maya', label: 'Maya' },
   { id: 'bank', label: 'Bank' },
 ]
+
+/** What they paid, once it's confirmed. */
+export function PaidSection({ token, project }: { token: string; project: ClientProject }) {
+  const [viewing, setViewing] = useState(false)
+  const payment = project.payment!
+  return (
+    <section className="grid gap-4 card p-4 tablet:p-6">
+      <h2 className="text-base font-semibold">Your payment</h2>
+      <dl className="grid grid-cols-2 gap-4 tablet:grid-cols-4 [&_dd]:font-medium [&_dd]:break-words [&_dd]:tabular-nums [&_dt]:text-xs [&_dt]:text-muted [&>div]:min-w-0">
+        <div>
+          <dt>Amount</dt>
+          <dd>{formatPeso(project.total)}</dd>
+        </div>
+        <div>
+          <dt>Paid with</dt>
+          <dd>{methods.find(({ id }) => id === payment.method)?.label}</dd>
+        </div>
+        <div>
+          <dt>Reference number</dt>
+          <dd>{payment.reference}</dd>
+        </div>
+        <div>
+          <dt>Sent on</dt>
+          <dd>{formatDate(payment.submitted_at)}</dd>
+        </div>
+      </dl>
+      <Button icon={IconReceipt} onClick={() => setViewing(true)} className="justify-self-start">
+        View receipt
+      </Button>
+      <ReceiptViewer open={viewing} onClose={() => setViewing(false)} amount={project.total} reference={payment.reference} load={() => getReceipt(token)} />
+    </section>
+  )
+}
 
 export function ReceiptSheet({ token, project, open, onClose, onDone }: { token: string; project: ClientProject; open: boolean; onClose: () => void; onDone: () => Promise<void> }) {
   const upload = useUpload()

@@ -5,8 +5,8 @@ export const CONTACT_EMAIL = 'okayd@support.com' // where people send privacy re
 export const ADDRESS = '' // city and country are the minimum
 
 /** Change both when the text changes in a way that matters. New accounts save the version they agreed to. */
-export const UPDATED = 'December 28, 2026'
-export const VERSION = '2026-12-28'
+export const UPDATED = 'December 29, 2026'
+export const VERSION = '2026-12-29'
 
 export const operator = OPERATOR || '[owner’s name not added yet]'
 export const contact = CONTACT_EMAIL || '[contact email not added yet]'

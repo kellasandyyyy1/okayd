@@ -145,6 +145,7 @@ async function answer({ answers }: Screen, { pathname, searchParams }: URL, meth
     const found = all.find((project) => project.id === sent.token)
     return found ? json(asClient(found)) : json({ error: 'not_found' }, 404)
   }
+  if (service === 'functions' && name === 'client' && sent.action === 'receipt') return json({ url: sampleFile('receipt.png'), pdf: false })
   if (service === 'rest') {
     if (name === 'rpc/get_client_link' || name === 'rpc/create_client_link') return json('0123456789abcdef'.repeat(4))
     if (method === 'GET') {

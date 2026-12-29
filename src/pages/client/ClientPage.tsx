@@ -32,7 +32,7 @@ import { useSidePanel } from '../../shell/usePanel'
 import { ClientSkeleton } from './ClientSkeleton'
 import { ClientShell, type ClientTab } from './ClientShell'
 import { nextStep } from './nextStep'
-import { PaySection, ReceiptSheet } from './PaySection'
+import { PaidSection, PaySection, ReceiptSheet } from './PaySection'
 
 const REFRESH_SECONDS = 30
 
@@ -326,6 +326,7 @@ function ClientProjectPage({ token, project, reload }: { token: string; project:
             <Stepper label="Project progress" steps={steps} current={currentStep[status]} />
 
             {status === 'approved' && <PaySection project={project} />}
+            {status === 'paid' && project.payment && <PaidSection token={token} project={project} />}
 
             {shown && (
               <section ref={stage} className="grid scroll-mt-4 grid-cols-1 gap-3">

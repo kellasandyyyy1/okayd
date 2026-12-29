@@ -4,6 +4,7 @@ import { Badge } from '../../components/Badge'
 import { Button } from '../../components/Button'
 import { PaidCheck } from '../../components/PaidCheck'
 import { TextArea } from '../../components/Input'
+import { ReceiptViewer } from '../../components/ReceiptViewer'
 import { Sheet } from '../../components/Sheet'
 import { useToast } from '../../components/toast'
 import { fileUrl, rejectPayment } from '../../lib/api'
@@ -13,7 +14,6 @@ import { formatPeso } from '../../lib/money'
 import type { Payment, PaymentMatch } from '../../lib/types'
 import { useDraft } from '../../lib/useDraft'
 import { useTask } from '../../lib/useTask'
-import { ReceiptView } from './ReceiptView'
 
 const methods = { gcash: 'GCash', maya: 'Maya', bank: 'Bank transfer' }
 const states = {
@@ -122,22 +122,14 @@ export function PaymentReview({ payment, matches, finalReady, onChanged, onTell 
         {/* "Confirm payment" is the page's main action. */}
         {waiting && <Button onClick={() => setAsking(true)}>Not received</Button>}
       </div>
-      <Sheet open={viewing} onClose={() => setViewing(false)} title="Receipt" footer={download}>
-        <div className="grid grid-cols-1 gap-4">
-          {/* What to compare it with. */}
-          <dl className="grid gap-2 [&_dd]:min-w-0 [&_dd]:text-right [&_dd]:font-medium [&_dd]:break-words [&_dd]:tabular-nums [&_dt]:shrink-0 [&_dt]:text-muted [&>div]:flex [&>div]:justify-between [&>div]:gap-4">
-            <div>
-              <dt>Amount</dt>
-              <dd>{formatPeso(payment.amount)}</dd>
-            </div>
-            <div>
-              <dt>Reference number</dt>
-              <dd>{payment.reference}</dd>
-            </div>
-          </dl>
-          <ReceiptView path={payment.receipt_path} />
-        </div>
-      </Sheet>
+      <ReceiptViewer
+        open={viewing}
+        onClose={() => setViewing(false)}
+        amount={payment.amount}
+        reference={payment.reference}
+        load={async () => ({ url: await fileUrl('receipts', payment.receipt_path), pdf: payment.receipt_path.endsWith('.pdf') })}
+        footer={download}
+      />
       <Sheet
         open={asking}
         onClose={() => !busy && setAsking(false)}
