@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource/rubik-bubbles": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tabler/icons-react": "^3.62.0",
     "jsqr": "^1.4.0",

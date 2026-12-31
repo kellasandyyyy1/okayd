@@ -1,3 +1,71 @@
+/* Only the Latin letters: the big lines have no others. */
+@font-face {
+  font-family: "Rubik Bubbles";
+  font-weight: 400;
+  font-display: block;
+  src: url("@fontsource/rubik-bubbles/files/rubik-bubbles-latin-400-normal.woff2") format("woff2");
+}
+
+.big {
+  --elastic: linear(0, 0.22 5%, 0.78 13%, 1.13 20%, 1.2 25%, 1.13 32%, 0.98 42%, 0.955 48%, 0.98 57%, 1.01 68%, 1.005 80%, 1);
+  font-family: "Rubik Bubbles", var(--font-sans);
+  font-weight: 400;
+  letter-spacing: 0.002em;
+}
+.big-letter {
+  display: inline-block;
+  translate: 0 var(--up, 0);
+  rotate: var(--tilt, 0deg);
+  transition: translate 700ms var(--elastic), rotate 700ms var(--elastic), scale 700ms var(--elastic);
+}
+.big-loose .big-letter:nth-child(4n + 1) { --tilt: -4deg; --up: 0.02em; }
+.big-loose .big-letter:nth-child(4n + 2) { --tilt: 3deg; --up: -0.025em; }
+.big-loose .big-letter:nth-child(4n + 3) { --tilt: -2deg; --up: 0.015em; }
+.big-loose .big-letter:nth-child(4n) { --tilt: 4deg; --up: -0.015em; }
+
+.big-shackle { transform-origin: 67px 76px; }
+.big-tag { rotate: -3deg; }
+.big-send .big-letter:nth-child(2) { --up: -0.05em; --tilt: -5deg; }
+.big-send .big-letter:nth-child(3) { --up: -0.13em; --tilt: -9deg; }
+.big-send .big-letter:nth-child(4) { --up: -0.24em; --tilt: -13deg; }
+.big-plane { translate: 0 -0.42em; }
+
+/* Where each drawing ends up. Without motion it's simply there. */
+.big[data-seen] .big-shackle { transform: translateY(-5px) rotate(22deg); }
+.big[data-seen] .big-pupil { transform: translate(9px, 9px); }
+@media (width >= 75rem) {
+  .big[data-seen] .big-pupil { transform: translate(14px, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .big-shackle { transition: transform 900ms var(--elastic) 900ms; }
+  .big-pupil { transition: transform 800ms var(--elastic) 350ms; }
+  .big-tag { transition: rotate 900ms var(--elastic) 150ms, scale 900ms var(--elastic) 150ms; }
+  .big:not([data-seen]) .big-tag { rotate: 5deg; scale: 0.82; }
+  .big-shaft { stroke-dasharray: 1; transition: stroke-dashoffset 450ms var(--ease-out) 200ms; }
+  .big-head { transition: translate 900ms var(--elastic) 200ms; }
+  .big:not([data-seen]) .big-shaft { stroke-dashoffset: 0.92; }
+  .big:not([data-seen]) .big-head { translate: -104px 0; }
+  .big-plane { transition: translate 1000ms var(--elastic) 150ms, rotate 1000ms var(--elastic) 150ms; }
+  .big:not([data-seen]) .big-plane { translate: -0.3em 0; rotate: 30deg; }
+
+  @media (hover: hover) {
+    .big-letter:hover {
+      translate: 0 calc(var(--up, 0em) - 0.09em);
+      rotate: calc(var(--tilt, 0deg) * -1.5 + 4deg);
+      scale: 1.08 0.95;
+      transition-duration: 180ms;
+      transition-timing-function: var(--ease-out);
+    }
+    .big[data-seen] .big-lock:hover .big-shackle { transform: none; transition-delay: 0s; }
+    .big-eye:hover { animation: big-blink 260ms var(--ease-out); }
+  }
+}
+.big-eye { transform-origin: 50% 60%; }
+@keyframes big-blink {
+  50% { scale: 1 0.12; }
+}
+
 /* Window light falling across the panel from the top left. */
 .window-light {
   --shade: rgb(0 0 0 / 0.1);

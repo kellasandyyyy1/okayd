@@ -17,7 +17,7 @@ export function Problem({ page }: { page: RefObject<HTMLDivElement | null> }) {
   const { scrollYProgress } = useScroll({ container: page, target: box, offset: ['start 0.95', 'end 0.78'] })
 
   return (
-    <p ref={box} className="relative max-w-[56rem] text-[clamp(1.5rem,3.6vw,2.75rem)] leading-[1.22] font-medium tracking-[-0.025em] text-pretty text-muted">
+    <p ref={box} className="big relative max-w-[60rem] text-[clamp(1.5rem,3.8vw,2.875rem)] leading-[1.25] text-pretty text-muted">
       <span className="sr-only">
         {problem} {answer}
       </span>

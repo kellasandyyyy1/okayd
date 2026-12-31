@@ -10,6 +10,7 @@ import { cx } from '../lib/cx'
 import { useTheme } from '../lib/theme'
 import { useLayout } from '../lib/viewport'
 import { ThemeButton } from '../shell/ThemeButton'
+import { Arrow, Big, Eyes, Letters, LockO, Send, Tag } from './Big'
 import { HeroStage } from './HeroStage'
 import { APP, primary, SIGN_IN, SIGN_UP, soft, wasSignedIn } from './links'
 import clientDark from './shots/client-dark.webp'
@@ -67,17 +68,22 @@ export default function Landing() {
           <Header known={known} />
           <main className="relative grid justify-items-center px-4 pt-8 pb-10 text-center tablet:px-8 tablet:pt-12 desktop:pt-10 desktop:pb-14">
             <PaidWith />
-            <h1 className="mt-5 text-[min(9.2vw,4.75rem)] leading-[1.08] font-medium tracking-[-0.04em]">
+            <Big as="h1" label="Approved, paid, then unlocked" className="mt-4 text-[min(8.6vw,5.25rem)] leading-[1.2]">
               <span className="whitespace-nowrap">
-                Approved,{' '}
-                <span className="inline-grid translate-y-[0.1em] px-[0.04em] [&>svg]:size-[0.92em]">
+                <Letters loose>Approved,</Letters>{' '}
+                <span className="inline-grid translate-y-[0.13em] px-[0.02em] [&>svg]:size-[0.92em]">
                   <PaidCheck />
                 </span>{' '}
-                paid,
+                <Letters loose>paid,</Letters>
               </span>
               <br />
-              then unlocked
-            </h1>
+              <Letters loose>then</Letters>{' '}
+              <span className="whitespace-nowrap">
+                <Letters loose>unl</Letters>
+                <LockO />
+                <Letters loose>cked</Letters>
+              </span>
+            </Big>
             <p className="mt-5 max-w-[34rem] text-base text-pretty text-muted tablet:text-lg">
               For video editors and graphic designers. Send clients one private link to review, approve and pay. The final file stays locked until you confirm the money arrived.
             </p>
@@ -99,11 +105,11 @@ export default function Landing() {
       <div className="px-edge mx-auto grid max-w-[76rem] grid-cols-1 gap-24 py-20 tablet:gap-32 tablet:py-28 desktop:gap-40 desktop:py-36">
         <Problem page={page} />
 
-        <Section id="how" title="From the brief to getting paid" text="Follow one sample project. Each step opens only when the one before it is done.">
+        <Section id="how" label="From the brief to getting paid" title={<><Letters>From the brief to getting</Letters> <Tag>paid</Tag></>} text="Follow one sample project. Each step opens only when the one before it is done.">
           <Guide />
         </Section>
 
-        <Section id="clients" title="Your client only needs the link" text="It works on any phone, tablet or computer, so nobody gets stuck before they’ve even seen your work.">
+        <Section id="clients" label="Your client only needs the link" title={<><Letters>Your client only needs the</Letters> <Tag link>link</Tag></>} text="It works on any phone, tablet or computer, so nobody gets stuck before they’ve even seen your work.">
           <Shots />
           <dl className="grid gap-x-10 gap-y-7 tablet:grid-cols-3">
             {forClients.map(({ title, text }) => (
@@ -117,7 +123,13 @@ export default function Landing() {
 
         <section id="payments" className="grid scroll-mt-6 grid-cols-1 items-center gap-10 tablet:landscape:grid-cols-2 desktop:grid-cols-2 desktop:gap-20">
           <div className="grid gap-5">
-            <Heading>The money goes straight to you</Heading>
+            <Heading label="The money goes straight to you">
+              <Letters>The money goes</Letters>{' '}
+              <span className="whitespace-nowrap">
+                <Letters>straight</Letters> <Arrow />
+              </span>{' '}
+              <Letters>to you</Letters>
+            </Heading>
             <ul className="flex flex-wrap gap-x-6 gap-y-3">
               {ways.map(({ way, name }) => (
                 <li key={way} className="flex items-center gap-2.5 text-base font-medium">
@@ -135,8 +147,15 @@ export default function Landing() {
           <UnlockDemo />
         </section>
 
-        <section id="questions" className="grid scroll-mt-6 grid-cols-1 gap-8 desktop:grid-cols-[22rem_minmax(0,1fr)] desktop:gap-20">
-          <Heading>Good to know</Heading>
+        <section id="questions" className="grid scroll-mt-6 grid-cols-1 gap-8 desktop:grid-cols-[26rem_minmax(0,1fr)] desktop:gap-20">
+          <Heading label="Good to know">
+            <span className="whitespace-nowrap">
+              <Letters>G</Letters>
+              <Eyes />
+              <Letters>d</Letters>
+            </span>{' '}
+            <Letters>to know</Letters>
+          </Heading>
           <div className="border-b">
             {answers.map(({ ask, answer }) => (
               <details key={ask} name="questions" className="question group border-t">
@@ -154,7 +173,9 @@ export default function Landing() {
       <div className="p-2 tablet:p-3 desktop:p-0">
         <section ref={last} className="relative grid justify-items-center gap-6 overflow-hidden rounded-[1.75rem] bg-stage px-6 py-16 text-center text-stage-ink tablet:rounded-[2.25rem] tablet:py-24 desktop:rounded-none">
           <div aria-hidden="true" className="window-light" />
-          <h2 className="relative max-w-[18ch] text-[clamp(2rem,5vw,3.75rem)] leading-[1.1] font-medium tracking-[-0.035em]">Send your next project with okayd</h2>
+          <Big label="Send your next project with okayd" className="relative max-w-[10.5em] text-[clamp(1.875rem,5.2vw,4rem)] leading-[1.12]">
+            <Send /> <Letters>your next project with okayd</Letters>
+          </Big>
           <p className="relative max-w-[30rem] text-base text-pretty text-stage-muted tablet:text-lg">Add the client, the price and the brief. You’ll have a private link to send in a few minutes.</p>
           <a href={start.href} className="relative inline-flex h-12 items-center gap-2 rounded-[0.875rem] bg-stage-ink px-5 text-base font-medium text-stage transition-[scale,opacity] focus-visible:outline-stage-ink active:scale-[0.98] desktop:hover:opacity-90">
             {start.label}
@@ -226,10 +247,10 @@ function Header({ known }: { known: boolean }) {
 /** Where other pages would count their reviews. */
 function PaidWith() {
   return (
-    <div className="flex items-center gap-3 text-left">
+    <div className="flex items-center gap-2 text-left whitespace-nowrap tablet:gap-3">
       <span aria-hidden="true" className="flex -space-x-1.5">
         {ways.map(({ way }) => (
-          <PayLogo key={way} way={way} className="size-10 border-2 border-surface" />
+          <PayLogo key={way} way={way} className="size-8 border-2 border-surface tablet:size-10" />
         ))}
       </span>
       <p className="grid leading-tight">
@@ -240,15 +261,19 @@ function PaidWith() {
   )
 }
 
-function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="max-w-[18ch] text-[clamp(1.875rem,4.4vw,3.25rem)] leading-[1.1] font-medium tracking-[-0.035em]">{children}</h2>
+function Heading({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Big label={label} className="max-w-[10.5em] text-[clamp(1.75rem,4.6vw,3.5rem)] leading-[1.24]">
+      {children}
+    </Big>
+  )
 }
 
-function Section({ id, title, text, children }: { id: string; title: string; text: string; children: ReactNode }) {
+function Section({ id, label, title, text, children }: { id: string; label: string; title: ReactNode; text: string; children: ReactNode }) {
   return (
     <section id={id} className="grid scroll-mt-6 grid-cols-1 gap-10 tablet:gap-12">
       <div className="grid gap-x-12 gap-y-4 desktop:grid-cols-[1fr_24rem] desktop:items-end">
-        <Heading>{title}</Heading>
+        <Heading label={label}>{title}</Heading>
         <p className="max-w-[34rem] text-base text-pretty text-muted tablet:text-lg">{text}</p>
       </div>
       {children}
