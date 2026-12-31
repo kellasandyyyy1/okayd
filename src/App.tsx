@@ -31,7 +31,7 @@ const Notifications = lazy(pages.Notifications)
 const Settings = lazy(pages.Settings)
 const HowItWorks = lazy(() => import('./pages/HowItWorks'))
 // Temporary: delete this route and pages/Kit.tsx once real screens cover the components.
-const Kit = lazy(() => import('./pages/Kit'))
+const Kit = import.meta.env.DEV ? lazy(() => import('./pages/Kit')) : null
 // Every screen on sample data, to look through while developing. Left out of the published app.
 const KitExample = import.meta.env.DEV ? lazy(() => import('./pages/KitExample')) : null
 const KitEmail = import.meta.env.DEV ? lazy(() => import('./pages/KitEmail')) : null
@@ -63,7 +63,7 @@ export default function App({ base }: { base: string }) {
                 </Route>
                 {/* Open to everyone. */}
                 <Route path="/how-it-works" element={<HowItWorks />} />
-                <Route path="/kit" element={<CommandMenuProvider><Kit /></CommandMenuProvider>} />
+                {Kit && <Route path="/kit" element={<CommandMenuProvider><Kit /></CommandMenuProvider>} />}
                 {KitExample && <Route path="/kitexample" element={<KitExample />} />}
                 {KitEmail && <Route path="/kitexample/email/:kind" element={<KitEmail />} />}
               </Routes>

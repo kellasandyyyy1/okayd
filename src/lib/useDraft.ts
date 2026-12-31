@@ -14,6 +14,17 @@ try {
   // Storage is blocked or unreadable: typing still works, it just isn't kept.
 }
 
+/** When someone signs out: the next person on this device shouldn't find what they were writing. */
+export function clearDrafts() {
+  try {
+    for (const store of [localStorage, sessionStorage]) {
+      for (const key of Object.keys(store)) if (key.startsWith(PREFIX)) store.removeItem(key)
+    }
+  } catch {
+    // As above.
+  }
+}
+
 function read<T>(store: () => Storage, key: string, base: string): T | undefined {
   try {
     const saved = JSON.parse(store().getItem(PREFIX + key) ?? 'null') as Stored | null

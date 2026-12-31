@@ -252,6 +252,25 @@ test('editors and anonymous visitors cannot see or touch other work', async () =
   assert.deepEqual(open.rows, [])
 })
 
+test('another editor cannot change, delete or email someone else\'s work', async () => {
+  const { id } = await upTo('payment_sent')
+  for (const sql of [
+    `update projects set title = 'x', client_email = 'x@example.com' where id = $1 returning id`,
+    `update versions set final_name = null, final_path = null where project_id = $1 returning id`,
+    `update payments set state = 'confirmed' where project_id = $1 returning id`,
+    `update notifications set read_at = now() where project_id = $1 returning id`,
+    `delete from projects where id = $1 returning id`,
+  ]) assert.deepEqual(await stranger(sql, [id]), [], sql)
+  // Their payment details decide where clients send money.
+  assert.deepEqual(await stranger(`update profiles set gcash_number = '09999999999' where id = $1 returning id`, [MARIA]), [])
+  await assert.rejects(stranger('insert into projects (owner_id, title, client_name, amount) values ($1, \'x\', \'x\', 1)', [MARIA]), /permission denied/)
+  assert.equal((await stranger(`select begin_client_email($1, 'brief_ready') as sent`, [id]))[0].sent.error, 'project_not_found')
+  for (const table of ['profiles', 'notifications', 'push_devices', 'client_emails']) {
+    await assert.rejects(as('anon', null, `select * from ${table}`), /permission denied/, table)
+  }
+  assert.equal(await status(id), 'payment_sent')
+})
+
 test('editors cannot forge client comments or link files that are missing or not theirs', async () => {
   const { id } = await upTo('in_review')
   await assert.rejects(editor(`insert into comments (project_id, author, body) values ($1, 'client', 'ok')`, [id]), /permission denied/)
